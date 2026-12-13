@@ -52,9 +52,9 @@ public class PurchaseOccurrenceGeneratorTests
     {
         var purchase = NewPurchase(PurchaseKind.Recurring, totalAmount: 50m, recurringIntervalMonths: 1);
         var today = purchase.PurchaseDate;
-        var lastDueDate = today.AddMonths(PurchaseOccurrenceGenerator.RecurringHorizonMonths - 1);
+        var lastDueDate = today.AddMonths(PurchaseOccurrenceGenerator.RecurringHorizonMonths);
 
-        var topUp = PurchaseOccurrenceGenerator.TopUp(purchase, lastOccurrenceNumber: 3, lastDueDate, today);
+        var topUp = PurchaseOccurrenceGenerator.TopUp(purchase, lastOccurrenceNumber: 4, lastDueDate, today);
 
         topUp.Should().BeEmpty();
     }
@@ -108,8 +108,8 @@ public class PurchaseOccurrenceGeneratorTests
             purchase, initial[^1].OccurrenceNumber, initial[^1].DueDate, new DateOnly(2025, 2, 1));
 
         initial.Select(o => o.Period).Should().Equal("2024-12", "2025-01", "2025-02");
-        extension.Select(o => o.Period).Should().Equal("2025-03", "2025-04");
-        extension.Select(o => o.OccurrenceNumber).Should().Equal(4, 5);
+        extension.Select(o => o.Period).Should().Equal("2025-03", "2025-04", "2025-05");
+        extension.Select(o => o.OccurrenceNumber).Should().Equal(4, 5, 6);
     }
 
     [Fact]

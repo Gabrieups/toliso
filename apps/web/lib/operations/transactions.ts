@@ -1,6 +1,7 @@
 import { cardService, transactionService, userService } from "@/lib/dynamodb"
 import { sendPushInBackground } from "@/lib/push"
 import {
+  addCalendarMonths,
   expenseDeletedNotification,
   expenseForYouNotification,
   fromISODate,
@@ -125,8 +126,7 @@ export async function createTransaction(
       const amountPerInstallment = user.amount / installments
 
       for (let installment = 1; installment <= installments; installment++) {
-        const installmentDate = new Date(baseDate)
-        installmentDate.setMonth(installmentDate.getMonth() + month + (installment - 1))
+        const installmentDate = addCalendarMonths(baseDate, month + installment - 1)
 
         const occurrencePeriod = shiftPeriod(period, month + installment - 1)
         let transactionTitle = title
@@ -281,8 +281,7 @@ export async function editTransaction(
       (newDate.getFullYear() - originalDate.getFullYear()) * 12 + (newDate.getMonth() - originalDate.getMonth())
 
     for (const installment of installmentTransactions) {
-      const installmentDate = new Date(installment.date)
-      installmentDate.setMonth(installmentDate.getMonth() + monthsDiff)
+      const installmentDate = addCalendarMonths(new Date(installment.date), monthsDiff)
 
       const updates: Record<string, unknown> = {
         title: `${title} (${installment.currentInstallment}/${installment.totalInstallments})`,

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons"
-import { Redirect } from "expo-router"
-import React, { useEffect, useMemo, useState } from "react"
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Redirect, useFocusEffect } from "expo-router"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ApiError } from "@/api/client"
 import { reportsApi, usersApi, type AdminUser } from "@/api/endpoints"
@@ -65,8 +65,27 @@ export default function AdminUsersScreen() {
   const [error, setError] = useState<string | null>(null)
   const [sendingReportId, setSendingReportId] = useState<string | null>(null)
 
-  const [period, setPeriod] = useState(getCurrentPeriod)
-  const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
+  const [currentPeriod, setCurrentPeriod] = useState(getCurrentPeriod)
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null)
+  const period = selectedPeriod ?? currentPeriod
+  const setPeriod = (value: string) => setSelectedPeriod(value === currentPeriod ? null : value)
+  const periods = useMemo(
+    () => Array.from(new Set([...collectPeriods([...transactions, ...entries], {}, { includeCurrent: false }), currentPeriod])),
+    [transactions, entries, currentPeriod],
+  )
+
+  useFocusEffect(useCallback(() => {
+    const refreshPeriod = () => setCurrentPeriod(getCurrentPeriod())
+    refreshPeriod()
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshPeriod()
+    })
+    const interval = setInterval(refreshPeriod, 60_000)
+    return () => {
+      subscription.remove()
+      clearInterval(interval)
+    }
+  }, []))
 
   const load = async () => {
     try {

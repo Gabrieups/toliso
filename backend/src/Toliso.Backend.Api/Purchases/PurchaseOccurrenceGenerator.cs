@@ -44,7 +44,8 @@ public static class PurchaseOccurrenceGenerator
 
         var horizonLimit = today.AddMonths(RecurringHorizonMonths);
         var firstMonth = DateOnly.ParseExact(purchase.Period + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var monthsUntilLimit = (horizonLimit.Year - firstMonth.Year) * 12 + horizonLimit.Month - firstMonth.Month;
+        // Inclui toda a competência do horizonte para cobrir os vencimentos desse mês.
+        var monthsUntilLimit = (horizonLimit.Year - firstMonth.Year) * 12 + horizonLimit.Month - firstMonth.Month + 1;
         return GenerateRecurringHorizon(
             purchase,
             fromOccurrenceNumber: lastOccurrenceNumber + 1,
