@@ -270,26 +270,26 @@ export async function editTransaction(
     const installmentTransactions = await transactionService.getByInstallmentGroup(transaction.installmentGroup)
     installmentTransactions.sort((a, b) => (a.currentInstallment || 0) - (b.currentInstallment || 0))
 
-    const firstInstallment = installmentTransactions[0]
-    if (!firstInstallment) {
+    if (installmentTransactions.length === 0) {
       throw new OperationError("Parcelas não encontradas", 404)
     }
 
-    const originalDate = new Date(firstInstallment.date)
+    const originalDate = new Date(transaction.date)
     const newDate = new Date(toTimestamp(date) ?? transaction.date)
     const monthsDiff =
       (newDate.getFullYear() - originalDate.getFullYear()) * 12 + (newDate.getMonth() - originalDate.getMonth())
 
     for (const installment of installmentTransactions) {
-      const installmentDate = addCalendarMonths(new Date(installment.date), monthsDiff)
-
       const updates: Record<string, unknown> = {
         title: `${title} (${installment.currentInstallment}/${installment.totalInstallments})`,
         description,
         amount,
         cardId: selectedCard.id,
         cardName: selectedCard.name,
-        date: installmentDate.toISOString(),
+      }
+
+      if (monthsDiff !== 0) {
+        updates.date = addCalendarMonths(new Date(installment.date), monthsDiff).toISOString()
       }
 
       if (targetUser) {

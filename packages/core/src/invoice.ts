@@ -17,7 +17,7 @@ import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "./ty
  * queremos o valor cheio da compra, uma vez so.
  */
 function sharedTitle(transaction: Transaction): string {
-  return transaction.title.replace(/ - (Compartilhado|Parte .+)$/, "")
+  return transaction.title.replace(/ - (?:Compartilhado(?=\s|$)|Parte .+?(?=\s+\([^()]*\)\s*$|$))/, "")
 }
 
 function occurrenceKey(transaction: Transaction): string {
