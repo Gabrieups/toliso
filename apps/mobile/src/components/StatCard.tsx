@@ -16,10 +16,11 @@ export interface StatCardProps {
   /** Prefixo do valor, ex.: `+` para pagamentos. */
   sign?: "+" | "-" | ""
   style?: StyleProp<ViewStyle>
+  compact?: boolean
 }
 
 /** Bloco de destaque numérico: gastos, pagamentos, saldo. */
-export function StatCard({ label, value, caption, icon, tone = "neutral", sign = "", style }: StatCardProps) {
+export function StatCard({ label, value, caption, icon, tone = "neutral", sign = "", style, compact }: StatCardProps) {
   const theme = useTheme()
 
   const color =
@@ -28,23 +29,30 @@ export function StatCard({ label, value, caption, icon, tone = "neutral", sign =
     tone === "positive" ? theme.tint.positive : tone === "negative" ? theme.tint.negative : theme.tint.neutral
 
   return (
-    <Glass style={style} contentStyle={styles.content}>
+    <Glass style={style} corner={compact ? "md" : "lg"} contentStyle={[styles.content, compact && styles.compact]}>
       <View style={styles.header}>
-        <Text variant="micro" tone="secondary" numberOfLines={1} style={styles.label}>
-          {label.toUpperCase()}
+        <Text variant="caption" tone="secondary" style={styles.label}>
+          {label}
         </Text>
         <View style={[styles.iconWrapper, { backgroundColor: tint }]}>
           <Ionicons name={icon} size={14} color={color} />
         </View>
       </View>
 
-      <Text variant="amount" tabular style={{ color }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text
+        variant={compact ? "amountSmall" : "amount"}
+        tabular
+        style={{ color: compact ? theme.text.primary : color }}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+      >
         {sign}
         {formatCurrency(value)}
       </Text>
 
       {caption ? (
-        <Text variant="micro" tone="muted" numberOfLines={1}>
+        <Text variant="micro" tone="muted">
           {caption}
         </Text>
       ) : null}
@@ -56,6 +64,10 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.sm,
+  },
+  compact: {
+    padding: spacing.md,
+    gap: spacing.xs,
   },
   header: {
     flexDirection: "row",

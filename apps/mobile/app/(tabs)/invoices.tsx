@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons"
 import { Redirect } from "expo-router"
 import React, { useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ApiError } from "@/api/client"
 import { entriesApi } from "@/api/endpoints"
 import { ActionFab } from "@/components/ActionFab"
 import { useAlert } from "@/components/AlertProvider"
+import { BalancePanel } from "@/components/BalancePanel"
 import { CardBrandMark } from "@/components/CardBrand"
 import { Chip } from "@/components/Chip"
 import { EmptyState, Loading } from "@/components/Feedback"
@@ -15,6 +16,7 @@ import { Glass } from "@/components/Glass"
 import { PageHeader } from "@/components/PageHeader"
 import { PeriodNavigator } from "@/components/PeriodNavigator"
 import { Select } from "@/components/Select"
+import { StatCard } from "@/components/StatCard"
 import { Text } from "@/components/Text"
 import { useAuth } from "@/state/auth"
 import { useData } from "@/state/data"
@@ -38,6 +40,8 @@ import {
 export default function InvoicesScreen() {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const { width, fontScale } = useWindowDimensions()
+  const stackStats = width < 350 || fontScale > 1.25
   const alert = useAlert()
   const { isAdmin } = useAuth()
   const { invoices, paymentBlocks, activeCards, isLoading, isSyncing, refresh } = useData()
@@ -140,7 +144,7 @@ export default function InvoicesScreen() {
         <PeriodNavigator
           selected={selectedPeriod}
           periods={periods}
-          display={getPeriodDisplay(selectedPeriod)}
+          display={getPeriodDisplay(selectedPeriod, { includeRange: false })}
           onSelect={setSelectedPeriod}
           onOlder={() => index < periods.length - 1 && setSelectedPeriod(periods[index + 1])}
           onNewer={() => index > 0 && setSelectedPeriod(periods[index - 1])}
@@ -148,19 +152,29 @@ export default function InvoicesScreen() {
           hasNewer={index > 0}
         />
 
-        <Glass contentStyle={styles.summary}>
-          <View style={styles.summaryRow}>
-            <SummaryCell label="Gastos" value={totals.expenses} color={theme.accent.negative} />
-            <View style={[styles.divider, { backgroundColor: theme.glass.border }]} />
-            <SummaryCell label="Pagos" value={totals.payments} color={theme.accent.positive} />
-            <View style={[styles.divider, { backgroundColor: theme.glass.border }]} />
-            <SummaryCell
-              label="Saldo"
-              value={Math.abs(totals.balance)}
-              color={totals.balance > 0 ? theme.accent.negative : theme.accent.positive}
-            />
-          </View>
-        </Glass>
+        <BalancePanel
+          period={getPeriodDisplay(selectedPeriod)}
+          label={totals.balance > 0 ? "Ainda a pagar" : "Saldo das faturas"}
+          value={Math.abs(totals.balance)}
+        />
+        <View style={[styles.summaryRow, stackStats && styles.summaryStack]}>
+          <StatCard
+            compact
+            label="Gastos"
+            value={totals.expenses}
+            icon="arrow-up-outline"
+            tone="negative"
+            style={stackStats ? undefined : styles.summaryCell}
+          />
+          <StatCard
+            compact
+            label="Pagamentos"
+            value={totals.payments}
+            icon="arrow-down-outline"
+            tone="positive"
+            style={stackStats ? undefined : styles.summaryCell}
+          />
+        </View>
 
         {activeCards.length > 0 ? (
           <Select
@@ -218,19 +232,6 @@ export default function InvoicesScreen() {
         onCreated={() => refresh({ silent: true })}
       />
     </>
-  )
-}
-
-function SummaryCell({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <View style={styles.summaryCell}>
-      <Text variant="micro" tone="secondary">
-        {label.toUpperCase()}
-      </Text>
-      <Text variant="amountSmall" tabular style={{ color }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {formatCurrency(value)}
-      </Text>
-    </View>
   )
 }
 
@@ -408,24 +409,21 @@ function PaymentCard({
 
 const styles = StyleSheet.create({
   content: {
+    width: "100%",
+    maxWidth: 680,
+    alignSelf: "center",
     paddingHorizontal: spacing.xl,
-    gap: spacing.lg,
-  },
-  summary: {
-    padding: spacing.lg,
+    gap: spacing.md,
   },
   summaryRow: {
     flexDirection: "row",
-    alignItems: "center",
+    gap: spacing.sm,
+  },
+  summaryStack: {
+    flexDirection: "column",
   },
   summaryCell: {
     flex: 1,
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  divider: {
-    width: StyleSheet.hairlineWidth * 2,
-    height: 32,
   },
   list: {
     gap: spacing.md,

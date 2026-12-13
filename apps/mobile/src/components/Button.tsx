@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons"
 import * as Haptics from "expo-haptics"
-import { LinearGradient } from "expo-linear-gradient"
 import React from "react"
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
 import { Text } from "./Text"
@@ -25,7 +24,7 @@ export interface ButtonProps {
 
 const HEIGHTS: Record<Size, number> = { sm: 38, md: 48, lg: 56 }
 
-/** Botão do sistema de design. O primário usa gradiente da marca; os demais, vidro. */
+/** Botão compartilhado por formulários e páginas. */
 export function Button({
   label,
   onPress,
@@ -47,8 +46,7 @@ export function Button({
     onPress?.()
   }
 
-  const labelTone = variant === "primary" || variant === "danger" ? "inverse" : "primary"
-  const iconColor =
+  const contentColor =
     variant === "primary" || variant === "danger"
       ? theme.text.inverse
       : variant === "ghost"
@@ -58,14 +56,14 @@ export function Button({
   const content = (
     <View style={styles.content}>
       {loading ? (
-        <ActivityIndicator size="small" color={iconColor} />
+        <ActivityIndicator size="small" color={contentColor} />
       ) : (
         <>
-          {icon && iconPosition === "left" ? <Ionicons name={icon} size={18} color={iconColor} /> : null}
-          <Text variant={size === "sm" ? "caption" : "bodyStrong"} tone={labelTone} style={styles.label}>
+          {icon && iconPosition === "left" ? <Ionicons name={icon} size={18} color={contentColor} /> : null}
+          <Text variant={size === "sm" ? "caption" : "bodyStrong"} style={[styles.label, { color: contentColor }]}>
             {label}
           </Text>
-          {icon && iconPosition === "right" ? <Ionicons name={icon} size={18} color={iconColor} /> : null}
+          {icon && iconPosition === "right" ? <Ionicons name={icon} size={18} color={contentColor} /> : null}
         </>
       )}
     </View>
@@ -80,12 +78,14 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          height: HEIGHTS[size],
+          minHeight: HEIGHTS[size],
           paddingHorizontal: size === "sm" ? spacing.lg : spacing.xl,
+          paddingVertical: spacing.sm,
           opacity: isDisabled ? 0.5 : pressed ? 0.88 : 1,
-          transform: [{ scale: pressed && !isDisabled ? 0.985 : 1 }],
         },
         fullWidth && styles.fullWidth,
+        variant === "primary" && { backgroundColor: theme.accent.primary },
+        variant === "danger" && { backgroundColor: theme.accent.danger },
         variant === "glass" && {
           backgroundColor: theme.glass.fillStrong,
           borderWidth: StyleSheet.hairlineWidth * 2,
@@ -95,24 +95,6 @@ export function Button({
         style,
       ]}
     >
-      {variant === "primary" ? (
-        <LinearGradient
-          colors={[theme.accent.primary, theme.accent.secondary]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-
-      {variant === "danger" ? (
-        <LinearGradient
-          colors={[theme.accent.danger, "#B93A2C"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-
       {content}
     </Pressable>
   )
@@ -120,7 +102,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -134,6 +116,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
+    flexShrink: 1,
     textAlign: "center",
   },
 })

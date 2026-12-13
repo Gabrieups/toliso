@@ -5,17 +5,19 @@ import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 
 export function CustomSidebarTrigger() {
-  const { toggleSidebar } = useSidebar()
+  const { isMobile, open, openMobile, toggleSidebar } = useSidebar()
 
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="icon"
       onClick={toggleSidebar}
-      className="h-8 w-8 p-0 hover:bg-custom-success-light dark:hover:bg-custom-success-dark"
+      aria-expanded={isMobile ? openMobile : open}
+      aria-label="Menu de navegação"
+      data-sidebar="trigger"
+      className="h-9 w-9 rounded-md border text-muted-foreground hover:text-foreground"
     >
       <PanelLeft className="h-4 w-4" />
-      <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
 }

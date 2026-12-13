@@ -66,7 +66,7 @@ export function TransactionRow({
         <View style={styles.metaRow}>
           <View style={[styles.cardChip, { backgroundColor: `${cardColor}22` }]}>
             <CardBrandMark brand={cardBrand} size="sm" />
-            <Text variant="micro" style={{ color: cardColor }} numberOfLines={1}>
+            <Text variant="micro" tone="primary" numberOfLines={1}>
               {transaction.cardName}
             </Text>
           </View>

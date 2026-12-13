@@ -47,27 +47,27 @@ export function PeriodBar({ periods, selected, onSelect }: PeriodBarProps) {
   }
 
   return (
-    <div className="glass glass-soft glass-flat flex items-center gap-1 rounded-full p-1.5">
+    <div className="flex min-w-0 items-center rounded-md border bg-card">
       <Button
         variant="ghost"
         size="icon"
         onClick={() => hasOlder && onSelect(allPeriods[index + 1])}
         disabled={!hasOlder}
         aria-label="Período anterior"
-        className="h-9 w-9 shrink-0"
+        className="size-[42px] shrink-0 rounded-md"
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
 
       <Popover open={isOpen} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
-          <Button variant="ghost" className="h-9 min-w-0 flex-1 gap-2 px-2 text-xs sm:text-sm">
-            <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
-            <span className="truncate">{getPeriodDisplay(selected, { includeRange: false })}</span>
+          <Button variant="ghost" className="h-[42px] min-w-0 flex-1 gap-1.5 rounded-sm px-0 text-xs sm:px-1">
+            <CalendarDays className="h-4 w-4 shrink-0 text-primary max-[360px]:hidden" />
+            <span>{getPeriodDisplay(selected, { includeRange: false })}</span>
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent align="center" className="w-[min(20rem,90vw)] p-4">
+        <PopoverContent align="center" sideOffset={8} className="w-[min(20rem,90vw)] p-4">
           <div className="mb-4 flex items-center justify-center gap-4">
             <Button
               variant="ghost"
@@ -135,7 +135,7 @@ export function PeriodBar({ periods, selected, onSelect }: PeriodBarProps) {
         onClick={() => hasNewer && onSelect(allPeriods[index - 1])}
         disabled={!hasNewer}
         aria-label="Próximo período"
-        className="h-9 w-9 shrink-0"
+        className="size-[42px] shrink-0 rounded-md"
       >
         <ChevronRight className="h-4 w-4" />
       </Button>

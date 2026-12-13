@@ -55,20 +55,22 @@ export function EntryHistory({ entries, onDeleteEntry, showUserInfo = false }: E
       {entries.map((entry) => (
         <li
           key={entry.id}
-          className="glass-row glass-hover list-row-cv animate-fade-in-up relative overflow-hidden rounded-lg pl-1"
+          className="glass-row list-row-cv relative overflow-hidden rounded-md pl-1"
         >
           <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-primary" />
 
-          <div className="space-y-3 p-4">
+          <div className="space-y-2.5 p-3 sm:px-4 sm:py-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold">{entry.title}</h3>
+                <h3 className="line-clamp-2 break-words text-sm font-semibold">{entry.title}</h3>
                 {entry.description ? (
                   <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{entry.description}</p>
                 ) : null}
               </div>
 
-              <p className="tabular shrink-0 text-lg font-bold text-primary">+{formatCurrency(entry.amount)}</p>
+              <p className="tabular max-w-[55%] shrink-0 break-words text-right text-base font-semibold text-primary sm:text-lg">
+                +{formatCurrency(entry.amount)}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -85,7 +87,7 @@ export function EntryHistory({ entries, onDeleteEntry, showUserInfo = false }: E
               ) : null}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2.5">
+            <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-1.5">
               <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <CalendarDays className="h-3 w-3" />
                 {formatDateTime(entry.date)}

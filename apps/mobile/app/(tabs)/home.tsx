@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react"
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { transactionsApi, entriesApi } from "@/api/endpoints"
 import { ApiError } from "@/api/client"
 import { ActionFab } from "@/components/ActionFab"
 import { useAlert } from "@/components/AlertProvider"
+import { BalancePanel } from "@/components/BalancePanel"
 import { Banner, EmptyState, Loading } from "@/components/Feedback"
 import { EntrySheet } from "@/components/forms/EntrySheet"
 import { ExpenseSheet } from "@/components/forms/ExpenseSheet"
@@ -19,7 +20,7 @@ import { useAuth } from "@/state/auth"
 import { useData } from "@/state/data"
 import { useTheme } from "@/theme/ThemeProvider"
 import { spacing } from "@/theme/tokens"
-import { formatCurrency, sumAmount, type CardBrand } from "@toliso/core"
+import { sumAmount, type CardBrand } from "@toliso/core"
 
 type Tab = "expenses" | "payments"
 
@@ -30,6 +31,8 @@ type Tab = "expenses" | "payments"
 export default function HomeScreen() {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const { width, fontScale } = useWindowDimensions()
+  const stackStats = width < 350 || fontScale > 1.25
   const alert = useAlert()
   const { user } = useAuth()
   const { transactions, entries, cards, activeCards, isLoading, isSyncing, refresh } = useData()
@@ -125,12 +128,58 @@ export default function HomeScreen() {
         }
       >
         <PageHeader
-          title={`Olá, ${user?.name?.split(" ")[0] ?? "você"}`}
-          subtitle={period.shortDisplay}
+          title={user?.name.trim() ? `Olá, ${user.name.trim().split(/\s+/)[0]}` : "Visão geral"}
+          subtitle="Suas movimentações do período"
           userName={user?.name}
           onSync={() => refresh()}
           isSyncing={isSyncing}
         />
+
+        <PeriodNavigator
+          selected={period.selected}
+          periods={period.periods}
+          display={period.shortDisplay}
+          onSelect={period.setSelected}
+          onOlder={period.goToOlder}
+          onNewer={period.goToNewer}
+          hasOlder={period.hasOlder}
+          hasNewer={period.hasNewer}
+        />
+
+        <BalancePanel
+          period={period.display}
+          label={balance > 0 ? "Ainda a pagar" : "Saldo do período"}
+          value={Math.abs(balance)}
+          caption={
+            balance > 0
+              ? "Gastos menos pagamentos"
+              : periodTransactions.length + periodEntries.length > 0
+                ? "Seus pagamentos cobrem os gastos do período"
+                : "Sem movimentações no período"
+          }
+        />
+
+        <View style={[styles.statsRow, stackStats && styles.statsStack]}>
+          <StatCard
+            compact
+            label="Meus gastos"
+            value={totalExpenses}
+            icon="arrow-up-outline"
+            tone="negative"
+            caption={`${periodTransactions.length} despesa${periodTransactions.length === 1 ? "" : "s"}`}
+            style={stackStats ? undefined : styles.statCard}
+          />
+          <StatCard
+            compact
+            label="Meus pagamentos"
+            value={totalPayments}
+            icon="arrow-down-outline"
+            tone="positive"
+            sign="+"
+            caption={`${periodEntries.length} pagamento${periodEntries.length === 1 ? "" : "s"}`}
+            style={stackStats ? undefined : styles.statCard}
+          />
+        </View>
 
         {activeCards.length === 0 ? (
           <Banner
@@ -140,51 +189,8 @@ export default function HomeScreen() {
           />
         ) : null}
 
-        <PeriodNavigator
-          selected={period.selected}
-          periods={period.periods}
-          display={period.display}
-          onSelect={period.setSelected}
-          onOlder={period.goToOlder}
-          onNewer={period.goToNewer}
-          hasOlder={period.hasOlder}
-          hasNewer={period.hasNewer}
-        />
-
-        <View style={styles.statsRow}>
-          <StatCard
-            label="Meus gastos"
-            value={totalExpenses}
-            icon="trending-down"
-            tone="negative"
-            caption={`${periodTransactions.length} despesa${periodTransactions.length === 1 ? "" : "s"}`}
-            style={styles.statCard}
-          />
-          <StatCard
-            label="Meus pagamentos"
-            value={totalPayments}
-            icon="trending-up"
-            tone="positive"
-            sign="+"
-            caption={`${periodEntries.length} pagamento${periodEntries.length === 1 ? "" : "s"}`}
-            style={styles.statCard}
-          />
-        </View>
-
-        <StatCard
-          label={balance > 0 ? "Ainda a pagar" : "Saldo do período"}
-          value={Math.abs(balance)}
-          icon={balance > 0 ? "alert-circle-outline" : "checkmark-circle-outline"}
-          tone={balance > 0 ? "negative" : "positive"}
-          caption={
-            balance > 0
-              ? `Gastos menos pagamentos em ${period.shortDisplay}`
-              : "Seus pagamentos cobrem os gastos do período"
-          }
-        />
-
         <View style={styles.section}>
-          <Text variant="heading">Minhas movimentações</Text>
+          <Text variant="heading" accessibilityRole="header">Minhas movimentações</Text>
 
           <Segmented
             value={tab}
@@ -234,12 +240,6 @@ export default function HomeScreen() {
             </View>
           )}
         </View>
-
-        {periodTransactions.length > 0 ? (
-          <Text variant="micro" tone="muted" style={styles.footnote}>
-            Total exibido: {formatCurrency(totalExpenses)} em despesas · {formatCurrency(totalPayments)} em pagamentos
-          </Text>
-        ) : null}
       </ScrollView>
 
       <ActionFab
@@ -272,12 +272,18 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    width: "100%",
+    maxWidth: 680,
+    alignSelf: "center",
     paddingHorizontal: spacing.xl,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   statsRow: {
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.sm,
+  },
+  statsStack: {
+    flexDirection: "column",
   },
   statCard: {
     flex: 1,
@@ -288,9 +294,5 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: spacing.md,
-  },
-  footnote: {
-    textAlign: "center",
-    marginTop: spacing.sm,
   },
 })

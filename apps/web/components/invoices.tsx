@@ -5,12 +5,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChevronDown, ChevronUp, Filter, Plus, Receipt, Trash2, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, ChevronUp, Filter, Plus, Receipt, Trash2, Wallet } from "lucide-react"
 import { getInvoicesAction } from "@/app/actions/invoices"
 import { getCardsAction } from "@/app/actions/cards"
 import { deleteEntryAction } from "@/app/actions/entries"
 import { AddEntryModal } from "@/components/add-entry-modal"
+import { BalancePanel } from "@/components/balance-panel"
+import { RubricaLoading } from "@/components/rubrica"
 import { PeriodBar } from "@/components/period-bar"
+import { StatCard } from "@/components/stat-card"
 import { CardBrandIcon } from "@/components/card-brand-icon"
 import { useAlertModal } from "@/hooks/use-alert-modal"
 import { useSyncContext } from "@/contexts/sync-context"
@@ -118,11 +121,7 @@ export function Invoices() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div
-          role="status"
-          aria-label="Carregando"
-          className="h-10 w-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary"
-        />
+        <RubricaLoading label="Carregando faturas" />
       </div>
     )
   }
@@ -131,20 +130,9 @@ export function Invoices() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <PeriodBar periods={periods} selected={selectedPeriod} onSelect={setSelectedPeriod} />
-
-      {/* Resumo do período: as três leituras que importam, lado a lado. */}
-      <div className="glass grid grid-cols-3 divide-x divide-border/50 rounded-lg p-4">
-        <SummaryCell label="Gastos" value={totals.expenses} className="text-destructive" />
-        <SummaryCell label="Pagos" value={totals.payments} className="text-primary" />
-        <SummaryCell
-          label="Saldo"
-          value={Math.abs(totals.balance)}
-          className={totals.balance > 0 ? "text-destructive" : "text-primary"}
-        />
-      </div>
-
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <PeriodBar periods={periods} selected={selectedPeriod} onSelect={setSelectedPeriod} />
+
         {cards.length > 0 ? (
           <div className="flex flex-1 items-center gap-2">
             <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -169,6 +157,18 @@ export function Invoices() {
           Adicionar pagamento
         </Button>
       </div>
+
+      <section aria-label="Resumo das faturas" className="grid gap-2.5 sm:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] sm:gap-4">
+        <BalancePanel
+          period={getPeriodDisplay(selectedPeriod)}
+          label={totals.balance > 0 ? "Ainda a pagar" : "Saldo das faturas"}
+          value={Math.abs(totals.balance)}
+        />
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-1">
+          <StatCard compact label="Gastos" value={totals.expenses} icon={ArrowUpRight} tone="negative" />
+          <StatCard compact label="Pagamentos" value={totals.payments} icon={ArrowDownLeft} tone="positive" />
+        </div>
+      </section>
 
       {isEmpty ? (
         <Card>
@@ -377,15 +377,6 @@ export function Invoices() {
         onAddEntry={loadData}
         isAdmin
       />
-    </div>
-  )
-}
-
-function SummaryCell({ label, value, className }: { label: string; value: number; className: string }) {
-  return (
-    <div className="px-2 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className={`tabular mt-1 truncate text-base font-bold sm:text-lg ${className}`}>{formatCurrency(value)}</p>
     </div>
   )
 }

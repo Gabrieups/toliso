@@ -3,6 +3,7 @@ import { useRouter } from "expo-router"
 import React, { useEffect, useRef } from "react"
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native"
 import { Text } from "./Text"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { useTheme } from "@/theme/ThemeProvider"
 import { spacing } from "@/theme/tokens"
 import { getInitials } from "@toliso/core"
@@ -38,11 +39,11 @@ export function PageHeader({ title, subtitle, showBack, userName, onSync, isSync
       ) : null}
 
       <View style={styles.titleBlock}>
-        <Text variant="title" numberOfLines={1}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
+          <Text variant="caption" tone="secondary">
             {subtitle}
           </Text>
         ) : null}
@@ -66,10 +67,11 @@ export function PageHeader({ title, subtitle, showBack, userName, onSync, isSync
 /** Botão de sincronizar com o ícone girando enquanto a requisição roda. */
 function SyncButton({ onPress, isSyncing }: { onPress: () => void; isSyncing?: boolean }) {
   const theme = useTheme()
+  const reduceMotion = useReducedMotion()
   const spin = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
-    if (!isSyncing) {
+    if (!isSyncing || reduceMotion) {
       spin.stopAnimation()
       spin.setValue(0)
       return
@@ -81,12 +83,13 @@ function SyncButton({ onPress, isSyncing }: { onPress: () => void; isSyncing?: b
         duration: 900,
         easing: Easing.linear,
         useNativeDriver: true,
+        isInteraction: false,
       }),
     )
 
     animation.start()
     return () => animation.stop()
-  }, [isSyncing, spin])
+  }, [isSyncing, reduceMotion, spin])
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] })
 
@@ -112,7 +115,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.xs,
   },
   titleBlock: {
     flex: 1,

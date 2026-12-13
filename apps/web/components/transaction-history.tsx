@@ -74,7 +74,7 @@ export function TransactionHistory({
           <li
             key={transaction.id}
             /* A faixa colorida à esquerda identifica o cartão sem competir com o valor. */
-            className="glass-row glass-hover list-row-cv animate-fade-in-up relative overflow-hidden rounded-lg pl-1"
+          className="glass-row list-row-cv relative overflow-hidden rounded-md pl-1"
           >
             <span
               aria-hidden
@@ -82,17 +82,17 @@ export function TransactionHistory({
               style={{ backgroundColor: cardData.color }}
             />
 
-            <div className="space-y-3 p-4">
+            <div className="space-y-2.5 p-3 sm:px-4 sm:py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold">{transaction.title}</h3>
+                  <h3 className="line-clamp-2 break-words text-sm font-semibold">{transaction.title}</h3>
                   {transaction.description ? (
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{transaction.description}</p>
                   ) : null}
                 </div>
 
-                <div className="shrink-0 text-right">
-                  <p className="tabular text-lg font-bold text-destructive">{formatCurrency(transaction.amount)}</p>
+                <div className="max-w-[55%] shrink-0 text-right">
+                  <p className="tabular break-words text-base font-semibold text-destructive sm:text-lg">{formatCurrency(transaction.amount)}</p>
                   {transaction.originalAmount && transaction.originalAmount !== transaction.amount ? (
                     <p className="tabular text-[11px] text-muted-foreground">
                       total {formatCurrency(transaction.originalAmount)}
@@ -104,8 +104,7 @@ export function TransactionHistory({
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant="outline"
-                  className="border-0"
-                  style={{ backgroundColor: `${cardData.color}20`, color: cardData.color }}
+                  className="border-0 bg-muted text-foreground"
                 >
                   <CardBrandIcon brand={cardData.type} className="h-3.5 w-3.5" />
                   {transaction.cardName}
@@ -133,7 +132,7 @@ export function TransactionHistory({
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2.5">
+              <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-1.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <CalendarDays className="h-3 w-3" />
                   {formatDateTime(transaction.date)}

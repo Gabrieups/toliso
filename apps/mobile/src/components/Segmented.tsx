@@ -18,12 +18,12 @@ export interface SegmentedProps<T extends string> {
   onChange: (value: T) => void
 }
 
-/** Alternador de abas em vidro — substitui as `Tabs` da web. */
+/** Alternador de conteúdo da tela. */
 export function Segmented<T extends string>({ options, value, onChange }: SegmentedProps<T>) {
   const theme = useTheme()
 
   return (
-    <View style={[styles.track, { backgroundColor: theme.glass.fillSoft, borderColor: theme.glass.border }]}>
+    <View style={[styles.track, { backgroundColor: theme.tint.neutral }]}>
       {options.map((option) => {
         const isActive = option.value === value
 
@@ -37,8 +37,9 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
               Haptics.selectionAsync().catch(() => undefined)
               onChange(option.value)
             }}
-            style={[
+            style={({ pressed }) => [
               styles.segment,
+              pressed && { opacity: 0.75 },
               isActive && {
                 backgroundColor: theme.glass.fillStrong,
                 borderColor: theme.glass.borderStrong,
@@ -46,7 +47,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
               },
             ]}
           >
-            <Text variant="caption" tone={isActive ? "primary" : "secondary"} numberOfLines={1}>
+            <Text variant="caption" tone={isActive ? "primary" : "secondary"} style={styles.label}>
               {option.label}
               {option.count !== undefined ? ` (${option.count})` : ""}
             </Text>
@@ -61,17 +62,20 @@ const styles = StyleSheet.create({
   track: {
     flexDirection: "row",
     padding: 4,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderRadius: radius.sm,
     gap: 4,
   },
   segment: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radius.pill,
+    paddingVertical: spacing.sm,
+    minHeight: 44,
+    borderRadius: radius.sm - 3,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: "transparent",
+  },
+  label: {
+    textAlign: "center",
   },
 })

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
+import { Rubrica, RubricaLoading } from "@/components/rubrica"
 import {
   Users,
   Plus,
@@ -17,7 +18,6 @@ import {
   Trash2,
   Shield,
   User,
-  Loader2,
   Send,
   ChevronLeft,
   ChevronRight,
@@ -363,7 +363,9 @@ export function AdminUsers() {
           </div>
 
           {isLoading ? (
-            <div className="text-center py-8">Carregando usuários...</div>
+            <div className="flex justify-center py-8">
+              <RubricaLoading label="Carregando usuários" />
+            </div>
           ) : (
             <div className="space-y-3 sm:space-y-4">
               {filteredUsers.map((user) => {
@@ -439,9 +441,10 @@ export function AdminUsers() {
                           onClick={() => handleSendIndividualEmail(user.id, user.name)}
                           disabled={isLoading || sendingEmailUserId === user.id || user.status === "inactive"}
                           title="Enviar relatório por email"
+                          aria-busy={sendingEmailUserId === user.id}
                         >
                           {sendingEmailUserId === user.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Rubrica animated className="size-4" />
                           ) : (
                             <Send className="h-4 w-4" />
                           )}
