@@ -49,22 +49,10 @@ import {
   getCurrentPeriod,
   getPeriodDisplay,
   groupSharedTransactions,
-  resolvePeriod,
   sumAmount,
   totalsByCard,
 } from "@toliso/core"
-import type { Transaction } from "@/types/transaction"
-
-interface Entry {
-  id: string
-  title: string
-  description: string
-  amount: number
-  date: string
-  userId: string
-  userName: string
-  userEmail: string
-}
+import type { Entry, Transaction } from "@toliso/core"
 
 interface CardData {
   id: string
@@ -163,11 +151,11 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
   const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((item) => resolvePeriod(item) === selectedPeriod),
+    () => transactions.filter((item) => item.period === selectedPeriod),
     [transactions, selectedPeriod],
   )
   const periodEntries = useMemo(
-    () => entries.filter((item) => resolvePeriod(item) === selectedPeriod),
+    () => entries.filter((item) => item.period === selectedPeriod),
     [entries, selectedPeriod],
   )
 
@@ -175,7 +163,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
     let result = periodTransactions
     if (selectedUser !== "all") result = result.filter((item) => item.userEmail === selectedUser)
     if (selectedCard !== "all") result = result.filter((item) => item.cardName === selectedCard)
-    return groupSharedTransactions(result as any) as Transaction[]
+    return groupSharedTransactions(result)
   }, [periodTransactions, selectedUser, selectedCard])
 
   const filteredEntries = useMemo(

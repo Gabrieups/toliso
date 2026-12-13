@@ -11,7 +11,6 @@ import {
 } from "@aws-sdk/lib-dynamodb"
 import {
   buildInvoices,
-  getInvoicePeriod as getInvoicePeriodCore,
   type CreditCard,
   type Entry,
   type Invoice,
@@ -477,9 +476,6 @@ export const entryService = {
 // O cálculo em si vive em @toliso/core (buildInvoices) para que web e mobile
 // derivem exatamente os mesmos valores a partir dos mesmos registros.
 export const invoiceService = {
-  getInvoicePeriod(date: Date, closingDate = 16): { period: string; periodDisplay: string } {
-    return getInvoicePeriodCore(date, { closingDate, monthFormat: "long" })
-  },
 
   async generateInvoices(userId: string): Promise<{ invoices: Invoice[]; paymentBlocks: PaymentBlock[] }> {
     const [transactions, entries, cards] = await Promise.all([

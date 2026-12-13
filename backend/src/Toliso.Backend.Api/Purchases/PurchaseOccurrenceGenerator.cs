@@ -17,6 +17,11 @@ public static class PurchaseOccurrenceGenerator
 
     public static List<PurchaseOccurrence> GenerateInitial(Purchase purchase)
     {
+        if (!PeriodCalculator.IsValidPeriod(purchase.Period))
+        {
+            throw new ArgumentException("O período inicial da compra é obrigatório.", nameof(purchase));
+        }
+
         return purchase.Kind switch
         {
             PurchaseKind.Single => [NewOccurrence(purchase, 1, purchase.PurchaseDate, purchase.TotalAmount)],
@@ -32,33 +37,19 @@ public static class PurchaseOccurrenceGenerator
     /// </summary>
     public static List<PurchaseOccurrence> TopUp(Purchase purchase, int lastOccurrenceNumber, DateOnly lastDueDate, DateOnly today)
     {
-        if (purchase.Kind != PurchaseKind.Recurring)
+        if (purchase.Kind != PurchaseKind.Recurring || !PeriodCalculator.IsValidPeriod(purchase.Period))
         {
             return [];
         }
 
         var horizonLimit = today.AddMonths(RecurringHorizonMonths);
-        if (purchase.Period is { } period)
-        {
-            var firstMonth = DateOnly.ParseExact(period + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-            var monthsUntilLimit = (horizonLimit.Year - firstMonth.Year) * 12 + horizonLimit.Month - firstMonth.Month;
-            return GenerateRecurringHorizon(
-                purchase,
-                fromOccurrenceNumber: lastOccurrenceNumber + 1,
-                asOf: lastDueDate.AddMonths(purchase.RecurringIntervalMonths ?? 1),
-                monthsUntilLimit: monthsUntilLimit);
-        }
-
-        if (lastDueDate >= horizonLimit)
-        {
-            return [];
-        }
-
+        var firstMonth = DateOnly.ParseExact(purchase.Period + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var monthsUntilLimit = (horizonLimit.Year - firstMonth.Year) * 12 + horizonLimit.Month - firstMonth.Month;
         return GenerateRecurringHorizon(
             purchase,
             fromOccurrenceNumber: lastOccurrenceNumber + 1,
             asOf: lastDueDate.AddMonths(purchase.RecurringIntervalMonths ?? 1),
-            horizonLimit: horizonLimit);
+            monthsUntilLimit: monthsUntilLimit);
     }
 
     private static List<PurchaseOccurrence> GenerateInstallments(Purchase purchase)
@@ -82,20 +73,16 @@ public static class PurchaseOccurrenceGenerator
         Purchase purchase,
         int fromOccurrenceNumber,
         DateOnly asOf,
-        DateOnly? horizonLimit = null,
-        int? monthsUntilLimit = null)
+        int monthsUntilLimit = RecurringHorizonMonths)
     {
         var interval = purchase.RecurringIntervalMonths ?? 1;
-        var limit = horizonLimit ?? asOf.AddMonths(RecurringHorizonMonths);
-        int? periodLimit = purchase.Period is null ? null : monthsUntilLimit ?? RecurringHorizonMonths;
 
         var occurrences = new List<PurchaseOccurrence>();
         var dueDate = asOf;
         var number = fromOccurrenceNumber;
 
-        while (periodLimit is { } months
-            ? (number - 1) * interval < months && PeriodCalculator.CanShiftPeriod(purchase.Period, (number - 1) * interval)
-            : dueDate < limit)
+        while ((number - 1) * interval < monthsUntilLimit &&
+            PeriodCalculator.CanShiftPeriod(purchase.Period, (number - 1) * interval))
         {
             if (purchase.RecurringEndsAt is { } endsAt && dueDate > endsAt)
             {
@@ -114,9 +101,7 @@ public static class PurchaseOccurrenceGenerator
     {
         Id = Guid.CreateVersion7(),
         PurchaseId = purchase.Id,
-        Period = purchase.Period is { } period
-            ? PeriodCalculator.ShiftPeriod(period, (number - 1) * (purchase.RecurringIntervalMonths ?? 1))
-            : null,
+        Period = PeriodCalculator.ShiftPeriod(purchase.Period!, (number - 1) * (purchase.RecurringIntervalMonths ?? 1)),
         OccurrenceNumber = number,
         DueDate = dueDate,
         Amount = amount,

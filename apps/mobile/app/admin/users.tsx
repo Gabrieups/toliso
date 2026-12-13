@@ -25,7 +25,6 @@ import {
   getCurrentPeriod,
   getInitials,
   getPeriodDisplay,
-  resolvePeriod,
   collectPeriods,
   shiftPeriod,
   isValidPeriod,
@@ -94,14 +93,14 @@ export default function AdminUsersScreen() {
     const map = new Map<string, { expenses: number; payments: number }>()
 
     for (const transaction of transactions) {
-      if (resolvePeriod(transaction) !== period) continue
+      if (transaction.period !== period) continue
       const current = map.get(transaction.userId) ?? { expenses: 0, payments: 0 }
       current.expenses += Number(transaction.amount)
       map.set(transaction.userId, current)
     }
 
     for (const entry of entries) {
-      if (resolvePeriod(entry) !== period) continue
+      if (entry.period !== period) continue
       const current = map.get(entry.userId) ?? { expenses: 0, payments: 0 }
       current.payments += Number(entry.amount)
       map.set(entry.userId, current)

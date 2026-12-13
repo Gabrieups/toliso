@@ -32,9 +32,6 @@ public static class PeriodCalculator
         return Format(date.Year, date.Month);
     }
 
-    public static bool IsInPeriod(DateOnly date, string period, short closingDay = DefaultClosingDay) =>
-        GetInvoicePeriod(date, closingDay) == period;
-
     public static string GetCurrentPeriod(short closingDay = DefaultClosingDay) =>
         GetInvoicePeriod(DateOnly.FromDateTime(DateTime.UtcNow), closingDay);
 

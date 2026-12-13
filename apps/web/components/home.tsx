@@ -18,19 +18,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useSyncContext } from "@/contexts/sync-context"
 import { useAlertModal } from "@/hooks/use-alert-modal"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { collectPeriods, getCurrentPeriod, getPeriodDisplay, resolvePeriod, sumAmount } from "@toliso/core"
-import type { Transaction } from "@/types/transaction"
-
-interface Entry {
-  id: string
-  title: string
-  description: string
-  amount: number
-  date: string
-  userId: string
-  userName: string
-  userEmail: string
-}
+import { collectPeriods, getCurrentPeriod, getPeriodDisplay, sumAmount } from "@toliso/core"
+import type { Entry, Transaction } from "@toliso/core"
 
 interface CardData {
   id: string
@@ -111,11 +100,11 @@ export function Home({ onLogout, userRole }: HomeProps) {
   const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((item) => resolvePeriod(item) === selectedPeriod),
+    () => transactions.filter((item) => item.period === selectedPeriod),
     [transactions, selectedPeriod],
   )
   const periodEntries = useMemo(
-    () => entries.filter((item) => resolvePeriod(item) === selectedPeriod),
+    () => entries.filter((item) => item.period === selectedPeriod),
     [entries, selectedPeriod],
   )
 

@@ -156,7 +156,7 @@ export function collectPeriods(
   const periods = new Set<string>()
 
   for (const item of items) {
-    periods.add(resolvePeriod(item, options))
+    if (isValidPeriod(item.period)) periods.add(item.period)
   }
 
   if (includeCurrent) periods.add(getCurrentPeriod(options))
@@ -169,18 +169,7 @@ export function isValidPeriod(value: unknown): value is string {
 }
 
 export interface PeriodItem {
-  date: string | Date
   period?: string | null
-}
-
-export function resolvePeriod(item: PeriodItem, options: PeriodOptions = {}): string {
-  return item.period ?? getInvoicePeriod(new Date(item.date), options).period
-}
-
-/** Verifica se uma data cai dentro do periodo informado. */
-export function isInPeriod(date: string | Date, period: string, options: PeriodOptions = {}): boolean {
-  const parsed = typeof date === "string" ? new Date(date) : date
-  return getInvoicePeriod(parsed, options).period === period
 }
 
 /**

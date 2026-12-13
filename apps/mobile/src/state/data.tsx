@@ -17,7 +17,7 @@ import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "@tol
  * em seguida e substitui os dados. É o equivalente móvel do `SyncContext` da web.
  */
 
-const CACHE_KEY = "@toliso/data-cache"
+const CACHE_KEY = "@toliso/data-cache:explicit-period"
 /** Evita ressincronizar a cada volta rápida ao app. */
 const REFRESH_THROTTLE_MS = 30_000
 

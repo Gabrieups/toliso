@@ -18,14 +18,6 @@ public class PeriodCalculatorTests
     }
 
     [Fact]
-    public void IsInPeriod_reflete_GetInvoicePeriod()
-    {
-        var date = new DateOnly(2025, 3, 16);
-        PeriodCalculator.IsInPeriod(date, "2025-04").Should().BeTrue();
-        PeriodCalculator.IsInPeriod(date, "2025-03").Should().BeFalse();
-    }
-
-    [Fact]
     public void ShiftPeriod_avanca_e_retrocede_meses_virando_o_ano()
     {
         PeriodCalculator.ShiftPeriod("2025-12", 1).Should().Be("2026-01");

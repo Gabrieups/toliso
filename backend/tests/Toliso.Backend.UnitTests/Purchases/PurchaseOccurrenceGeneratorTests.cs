@@ -113,7 +113,7 @@ public class PurchaseOccurrenceGeneratorTests
     }
 
     [Fact]
-    public void Fatura_combina_periodos_explicitos_e_legados_com_fechamentos_distintos()
+    public void Fatura_usa_apenas_periodos_persistidos()
     {
         var purchase = NewPurchase(PurchaseKind.Installment, totalAmount: 100m, totalInstallments: 2);
         purchase.Period = "2025-04";
@@ -137,8 +137,8 @@ public class PurchaseOccurrenceGeneratorTests
         var (invoices, blocks) = InvoiceCalculator.Calculate([card], [purchase], [explicitPayment, legacyPayment], owner, isAdmin: true);
 
         invoices.Single(i => i.Period == "2025-04").Balance.Should().Be(40m);
-        invoices.Single(i => i.Period == "2025-02").Balance.Should().Be(45m);
-        blocks.Single(b => b.Period == "2025-03").TotalEntries.Should().Be(5m);
+        invoices.Should().ContainSingle();
+        blocks.Should().ContainSingle();
         blocks.Single(b => b.Period == "2025-04").TotalEntries.Should().Be(10m);
     }
 
@@ -154,6 +154,7 @@ public class PurchaseOccurrenceGeneratorTests
         Title = "Compra de teste",
         TotalAmount = totalAmount,
         PurchaseDate = new DateOnly(2025, 1, 16),
+        Period = "2025-01",
         Kind = kind,
         TotalInstallments = totalInstallments,
         RecurringIntervalMonths = recurringIntervalMonths,
