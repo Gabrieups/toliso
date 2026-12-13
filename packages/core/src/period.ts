@@ -138,8 +138,9 @@ export function getMonthIndexFromPeriod(period: string): number {
 export function shiftPeriod(period: string, offset: number): string {
   const year = getYearFromPeriod(period)
   const monthIndex = getMonthIndexFromPeriod(period)
-  const date = new Date(Date.UTC(year, monthIndex + offset, 1))
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`
+  const totalMonths = year * 12 + monthIndex + offset
+  const targetYear = Math.floor(totalMonths / 12)
+  return `${String(targetYear).padStart(4, "0")}-${pad(totalMonths - targetYear * 12 + 1)}`
 }
 
 /**
@@ -148,19 +149,32 @@ export function shiftPeriod(period: string, offset: number): string {
  * navegar ate o mes atual mesmo sem movimentacoes.
  */
 export function collectPeriods(
-  items: Array<{ date: string }>,
+  items: PeriodItem[],
   options: PeriodOptions = {},
   { includeCurrent = true }: { includeCurrent?: boolean } = {},
 ): string[] {
   const periods = new Set<string>()
 
   for (const item of items) {
-    periods.add(getInvoicePeriod(new Date(item.date), options).period)
+    periods.add(resolvePeriod(item, options))
   }
 
   if (includeCurrent) periods.add(getCurrentPeriod(options))
 
   return Array.from(periods).sort().reverse()
+}
+
+export function isValidPeriod(value: unknown): value is string {
+  return typeof value === "string" && /^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/.test(value)
+}
+
+export interface PeriodItem {
+  date: string | Date
+  period?: string | null
+}
+
+export function resolvePeriod(item: PeriodItem, options: PeriodOptions = {}): string {
+  return item.period ?? getInvoicePeriod(new Date(item.date), options).period
 }
 
 /** Verifica se uma data cai dentro do periodo informado. */

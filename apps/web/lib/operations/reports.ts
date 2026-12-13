@@ -1,7 +1,7 @@
 import { entryService, transactionService, userService } from "@/lib/dynamodb"
 import { sendEmail } from "@/lib/email"
 import { OperationError } from "@/lib/operations/transactions"
-import { getCurrentPeriod, getPeriodDisplay, isInPeriod, sumAmount } from "@toliso/core"
+import { getCurrentPeriod, getPeriodDisplay, resolvePeriod, sumAmount } from "@toliso/core"
 
 /**
  * Relatório de gastos por e-mail — a mesma ação disponível na web (tela de
@@ -18,10 +18,10 @@ export async function sendUserExpenseReport(userId: string, period?: string): Pr
   const [allTransactions, allEntries] = await Promise.all([transactionService.getAll(), entryService.getAll()])
 
   const periodTransactions = (allTransactions ?? []).filter(
-    (transaction) => transaction.userId === userId && isInPeriod(transaction.date, targetPeriod),
+    (transaction) => transaction.userId === userId && resolvePeriod(transaction) === targetPeriod,
   )
   const periodPayments = (allEntries ?? []).filter(
-    (entry) => entry.userId === userId && isInPeriod(entry.date, targetPeriod),
+    (entry) => entry.userId === userId && resolvePeriod(entry) === targetPeriod,
   )
 
   const totalExpenses = sumAmount(periodTransactions)

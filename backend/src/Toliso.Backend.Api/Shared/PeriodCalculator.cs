@@ -38,6 +38,17 @@ public static class PeriodCalculator
     public static string GetCurrentPeriod(short closingDay = DefaultClosingDay) =>
         GetInvoicePeriod(DateOnly.FromDateTime(DateTime.UtcNow), closingDay);
 
+    public static bool IsValidPeriod(string? period) =>
+        period is { Length: 7 } &&
+        DateOnly.TryParseExact(period + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
+    public static bool CanShiftPeriod(string? period, int offset)
+    {
+        if (!IsValidPeriod(period)) return false;
+        var (year, month) = Parse(period!);
+        return (year - 1) * 12 + month - 1 + offset <= 9999 * 12 - 1;
+    }
+
     /// <summary>Avanca (ou retrocede) offset meses a partir de uma chave "YYYY-MM".</summary>
     public static string ShiftPeriod(string period, int offset)
     {
@@ -58,7 +69,9 @@ public static class PeriodCalculator
     public static DateOnly GetInvoiceClosingDate(string period, short closingDay)
     {
         var (year, month) = Parse(period);
-        var target = new DateOnly(year, month, 1).AddMonths(-1);
+        var firstDay = new DateOnly(year, month, 1);
+        if (firstDay == DateOnly.MinValue) return firstDay;
+        var target = firstDay.AddMonths(-1);
         var lastDayOfMonth = DateTime.DaysInMonth(target.Year, target.Month);
         return new DateOnly(target.Year, target.Month, Math.Min(closingDay, lastDayOfMonth));
     }

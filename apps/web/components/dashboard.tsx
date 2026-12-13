@@ -49,7 +49,7 @@ import {
   getCurrentPeriod,
   getPeriodDisplay,
   groupSharedTransactions,
-  isInPeriod,
+  resolvePeriod,
   sumAmount,
   totalsByCard,
 } from "@toliso/core"
@@ -163,11 +163,11 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
   const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => transactions.filter((item) => resolvePeriod(item) === selectedPeriod),
     [transactions, selectedPeriod],
   )
   const periodEntries = useMemo(
-    () => entries.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => entries.filter((item) => resolvePeriod(item) === selectedPeriod),
     [entries, selectedPeriod],
   )
 
@@ -475,6 +475,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
       </Card>
 
       <AddEntryModal
+        initialPeriod={selectedPeriod}
         isOpen={isAddEntryModalOpen}
         onClose={() => setIsAddEntryModalOpen(false)}
         onAddEntry={loadData}
@@ -483,6 +484,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
 
       {!hasNoCards ? (
         <AddExpenseModal
+          initialPeriod={selectedPeriod}
           isOpen={isAddExpenseModalOpen}
           onClose={() => setIsAddExpenseModalOpen(false)}
           onAddExpense={loadData}

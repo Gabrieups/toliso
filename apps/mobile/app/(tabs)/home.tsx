@@ -19,7 +19,7 @@ import { useAuth } from "@/state/auth"
 import { useData } from "@/state/data"
 import { useTheme } from "@/theme/ThemeProvider"
 import { spacing } from "@/theme/tokens"
-import { formatCurrency, isInPeriod, sumAmount, type CardBrand } from "@toliso/core"
+import { formatCurrency, resolvePeriod, sumAmount, type CardBrand } from "@toliso/core"
 
 type Tab = "expenses" | "payments"
 
@@ -51,11 +51,11 @@ export default function HomeScreen() {
   const period = usePeriodNavigation([...myTransactions, ...myEntries])
 
   const periodTransactions = useMemo(
-    () => myTransactions.filter((transaction) => isInPeriod(transaction.date, period.selected)),
+    () => myTransactions.filter((transaction) => resolvePeriod(transaction) === period.selected),
     [myTransactions, period.selected],
   )
   const periodEntries = useMemo(
-    () => myEntries.filter((entry) => isInPeriod(entry.date, period.selected)),
+    () => myEntries.filter((entry) => resolvePeriod(entry) === period.selected),
     [myEntries, period.selected],
   )
 
@@ -255,11 +255,13 @@ export default function HomeScreen() {
       />
 
       <ExpenseSheet
+        initialPeriod={period.selected}
         visible={isExpenseOpen}
         onClose={() => setExpenseOpen(false)}
         onCreated={() => refresh({ silent: true })}
       />
       <EntrySheet
+        initialPeriod={period.selected}
         visible={isEntryOpen}
         onClose={() => setEntryOpen(false)}
         onCreated={() => refresh({ silent: true })}

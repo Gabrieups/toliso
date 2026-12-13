@@ -13,6 +13,7 @@ public class PurchaseOccurrenceConfiguration : IEntityTypeConfiguration<Purchase
         builder.HasKey(o => o.Id);
         builder.Property(o => o.PurchaseId).HasColumnName("purchase_id").IsRequired();
         builder.Property(o => o.OccurrenceNumber).HasColumnName("occurrence_number").IsRequired();
+        builder.Property(o => o.Period).HasColumnName("period").HasMaxLength(7);
         builder.Property(o => o.DueDate).HasColumnName("due_date").IsRequired();
         builder.Property(o => o.Amount).HasColumnName("amount").HasPrecision(12, 2).IsRequired();
         builder.Property(o => o.CreatedAt).HasColumnName("created_at");

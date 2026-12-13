@@ -212,6 +212,7 @@ export default function InvoicesScreen() {
       <ActionFab actions={[{ label: "Pagamento", icon: "wallet-outline", onPress: () => setEntryOpen(true) }]} />
 
       <EntrySheet
+        initialPeriod={selectedPeriod}
         visible={isEntryOpen}
         onClose={() => setEntryOpen(false)}
         onCreated={() => refresh({ silent: true })}

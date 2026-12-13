@@ -6,6 +6,7 @@ import { useAlert } from "@/components/AlertProvider"
 import { Button } from "@/components/Button"
 import { Chip } from "@/components/Chip"
 import { DatePicker } from "@/components/DatePicker"
+import { PeriodNavigator } from "@/components/PeriodNavigator"
 import { Field } from "@/components/Field"
 import { Glass } from "@/components/Glass"
 import { Segmented } from "@/components/Segmented"
@@ -17,9 +18,10 @@ import { useAuth } from "@/state/auth"
 import { useData } from "@/state/data"
 import { useTheme } from "@/theme/ThemeProvider"
 import { spacing } from "@/theme/tokens"
-import { formatCurrency, parseAmount, type CreateTransactionPayload } from "@toliso/core"
+import { getPeriodDisplay, shiftPeriod, isValidPeriod, formatCurrency, parseAmount, type CreateTransactionPayload } from "@toliso/core"
 
 export interface ExpenseSheetProps {
+  initialPeriod: string
   visible: boolean
   onClose: () => void
   onCreated: () => void
@@ -38,12 +40,14 @@ const INSTALLMENT_OPTIONS = Array.from({ length: 60 }, (_, index) => index + 1)
  * despesa mensal recorrente, divisão igual ou personalizada entre usuários,
  * data retroativa e lançamento em nome de outra pessoa (admin).
  */
-export function ExpenseSheet({ visible, onClose, onCreated }: ExpenseSheetProps) {
+export function ExpenseSheet({ initialPeriod, visible, onClose, onCreated }: ExpenseSheetProps) {
   const theme = useTheme()
   const alert = useAlert()
   const { user, isAdmin } = useAuth()
   const { activeCards, activeUsers } = useData()
 
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null)
+  const period = selectedPeriod ?? initialPeriod
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [amount, setAmount] = useState("")
@@ -108,6 +112,7 @@ export function ExpenseSheet({ visible, onClose, onCreated }: ExpenseSheetProps)
   const sharesMatch = !hasValidAmount || Math.abs(sharesTotal - parsedAmount) <= 0.01
 
   const reset = () => {
+    setSelectedPeriod(null)
     setTitle("")
     setDescription("")
     setAmount("")
@@ -146,6 +151,7 @@ export function ExpenseSheet({ visible, onClose, onCreated }: ExpenseSheetProps)
     const payload: CreateTransactionPayload = {
       title: title.trim(),
       description: description.trim(),
+      period,
       amount: parsedAmount,
       card: cardName,
       installments,
@@ -219,6 +225,18 @@ export function ExpenseSheet({ visible, onClose, onCreated }: ExpenseSheetProps)
         />
       ) : null}
 
+      <Text variant="caption">Período</Text>
+      <PeriodNavigator
+        selected={period}
+        periods={[]}
+        display={getPeriodDisplay(period, { includeRange: false })}
+        onSelect={setSelectedPeriod}
+        onOlder={() => setSelectedPeriod(shiftPeriod(period, -1))}
+        onNewer={() => setSelectedPeriod(shiftPeriod(period, 1))}
+        hasOlder={isValidPeriod(shiftPeriod(period, -1))}
+        hasNewer={isValidPeriod(shiftPeriod(period, 1))}
+        allowAnyYear
+      />
       <Field
         label="Título"
         placeholder="Ex.: Mercado do mês"

@@ -43,13 +43,13 @@ public static class InvoiceCalculator
                 var ratio = isAdmin ? 1m : RatioForUser(purchase, userId);
                 foreach (var occurrence in purchase.Occurrences)
                 {
-                    var period = PeriodCalculator.GetInvoicePeriod(occurrence.DueDate, card.ClosingDay);
+                    var period = occurrence.Period ?? PeriodCalculator.GetInvoicePeriod(occurrence.DueDate, card.ClosingDay);
                     expensesByPeriod[period] = expensesByPeriod.GetValueOrDefault(period) + (occurrence.Amount * ratio);
                 }
             }
 
             var paymentsByPeriod = visibleEntries
-                .GroupBy(e => PeriodCalculator.GetInvoicePeriod(e.EntryDate, card.ClosingDay))
+                .GroupBy(e => e.Period ?? PeriodCalculator.GetInvoicePeriod(e.EntryDate, card.ClosingDay))
                 .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
 
             foreach (var (period, totalExpenses) in expensesByPeriod)
@@ -69,7 +69,7 @@ public static class InvoiceCalculator
         }
 
         var paymentBlocks = visibleEntries
-            .GroupBy(e => PeriodCalculator.GetInvoicePeriod(e.EntryDate))
+            .GroupBy(e => e.Period ?? PeriodCalculator.GetInvoicePeriod(e.EntryDate))
             .Select(g => new PaymentBlockView(g.Key, PeriodCalculator.GetPeriodDisplay(g.Key), g.Sum(e => e.Amount)))
             .OrderByDescending(b => b.Period)
             .ToList();

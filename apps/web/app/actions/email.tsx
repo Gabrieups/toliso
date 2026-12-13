@@ -50,6 +50,7 @@ function getCurrentPeriodInfo() {
 function calculateUserExpenses(userId: string, allTransactions: any[], currentPeriod: string) {
   const userTransactions = allTransactions.filter((t) => {
     if (t.userId !== userId) return false
+    if (t.period != null) return t.period === currentPeriod
 
     const transactionDate = new Date(t.date)
     const tYear = transactionDate.getFullYear()
@@ -75,6 +76,7 @@ function calculateUserExpenses(userId: string, allTransactions: any[], currentPe
 function calculateUserPayments(userId: string, allEntries: any[], currentPeriod: string) {
   const userPayments = allEntries.filter((e) => {
     if (e.userId !== userId) return false
+    if (e.period != null) return e.period === currentPeriod
 
     const entryDate = new Date(e.date)
     const eYear = entryDate.getFullYear()

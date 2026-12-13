@@ -4,6 +4,7 @@ import { ApiError } from "@/api/client"
 import { entriesApi } from "@/api/endpoints"
 import { useAlert } from "@/components/AlertProvider"
 import { Button } from "@/components/Button"
+import { PeriodNavigator } from "@/components/PeriodNavigator"
 import { Field } from "@/components/Field"
 import { Glass } from "@/components/Glass"
 import { Select } from "@/components/Select"
@@ -12,20 +13,23 @@ import { Text } from "@/components/Text"
 import { useAuth } from "@/state/auth"
 import { useData } from "@/state/data"
 import { spacing } from "@/theme/tokens"
-import { parseAmount } from "@toliso/core"
+import { getPeriodDisplay, shiftPeriod, isValidPeriod, parseAmount } from "@toliso/core"
 
 export interface EntrySheetProps {
+  initialPeriod: string
   visible: boolean
   onClose: () => void
   onCreated: () => void
 }
 
 /** Formulário de novo pagamento. Admins podem registrar em nome de outro usuário. */
-export function EntrySheet({ visible, onClose, onCreated }: EntrySheetProps) {
+export function EntrySheet({ initialPeriod, visible, onClose, onCreated }: EntrySheetProps) {
   const alert = useAlert()
   const { user, isAdmin } = useAuth()
   const { activeUsers } = useData()
 
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null)
+  const period = selectedPeriod ?? initialPeriod
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [amount, setAmount] = useState("")
@@ -34,6 +38,7 @@ export function EntrySheet({ visible, onClose, onCreated }: EntrySheetProps) {
   const [error, setError] = useState<string | null>(null)
 
   const reset = () => {
+    setSelectedPeriod(null)
     setTitle("")
     setDescription("")
     setAmount("")
@@ -60,6 +65,7 @@ export function EntrySheet({ visible, onClose, onCreated }: EntrySheetProps) {
       await entriesApi.create({
         title: title.trim(),
         description: description.trim(),
+        period,
         amount: parsed,
         targetUserId: isAdmin && targetUserId !== "self" ? targetUserId : undefined,
       })
@@ -111,6 +117,18 @@ export function EntrySheet({ visible, onClose, onCreated }: EntrySheetProps) {
         />
       ) : null}
 
+      <Text variant="caption">Período</Text>
+      <PeriodNavigator
+        selected={period}
+        periods={[]}
+        display={getPeriodDisplay(period, { includeRange: false })}
+        onSelect={setSelectedPeriod}
+        onOlder={() => setSelectedPeriod(shiftPeriod(period, -1))}
+        onNewer={() => setSelectedPeriod(shiftPeriod(period, 1))}
+        hasOlder={isValidPeriod(shiftPeriod(period, -1))}
+        hasNewer={isValidPeriod(shiftPeriod(period, 1))}
+        allowAnyYear
+      />
       <Field
         label="Título"
         placeholder="Ex.: Pix da fatura"

@@ -18,7 +18,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useSyncContext } from "@/contexts/sync-context"
 import { useAlertModal } from "@/hooks/use-alert-modal"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { collectPeriods, getCurrentPeriod, getPeriodDisplay, isInPeriod, sumAmount } from "@toliso/core"
+import { collectPeriods, getCurrentPeriod, getPeriodDisplay, resolvePeriod, sumAmount } from "@toliso/core"
 import type { Transaction } from "@/types/transaction"
 
 interface Entry {
@@ -111,11 +111,11 @@ export function Home({ onLogout, userRole }: HomeProps) {
   const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => transactions.filter((item) => resolvePeriod(item) === selectedPeriod),
     [transactions, selectedPeriod],
   )
   const periodEntries = useMemo(
-    () => entries.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => entries.filter((item) => resolvePeriod(item) === selectedPeriod),
     [entries, selectedPeriod],
   )
 
@@ -254,6 +254,7 @@ export function Home({ onLogout, userRole }: HomeProps) {
       </Card>
 
       <AddEntryModal
+        initialPeriod={selectedPeriod}
         isOpen={isAddEntryModalOpen}
         onClose={() => setIsAddEntryModalOpen(false)}
         onAddEntry={loadData}
@@ -262,6 +263,7 @@ export function Home({ onLogout, userRole }: HomeProps) {
 
       {!hasNoCards ? (
         <AddExpenseModal
+          initialPeriod={selectedPeriod}
           isOpen={isAddExpenseModalOpen}
           onClose={() => setIsAddExpenseModalOpen(false)}
           onAddExpense={loadData}

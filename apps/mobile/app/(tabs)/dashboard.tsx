@@ -29,7 +29,7 @@ import { radius, spacing } from "@/theme/tokens"
 import {
   formatCurrency,
   groupSharedTransactions,
-  isInPeriod,
+  resolvePeriod,
   sumAmount,
   totalsByCard,
   type CardBrand,
@@ -69,11 +69,11 @@ export default function DashboardScreen() {
   }, [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((transaction) => isInPeriod(transaction.date, period.selected)),
+    () => transactions.filter((transaction) => resolvePeriod(transaction) === period.selected),
     [transactions, period.selected],
   )
   const periodEntries = useMemo(
-    () => entries.filter((entry) => isInPeriod(entry.date, period.selected)),
+    () => entries.filter((entry) => resolvePeriod(entry) === period.selected),
     [entries, period.selected],
   )
 
@@ -379,11 +379,13 @@ export default function DashboardScreen() {
       </Sheet>
 
       <ExpenseSheet
+        initialPeriod={period.selected}
         visible={isExpenseOpen}
         onClose={() => setExpenseOpen(false)}
         onCreated={() => refresh({ silent: true })}
       />
       <EntrySheet
+        initialPeriod={period.selected}
         visible={isEntryOpen}
         onClose={() => setEntryOpen(false)}
         onCreated={() => refresh({ silent: true })}

@@ -1,4 +1,5 @@
 using Toliso.Backend.Api.Data.Entities;
+using Toliso.Backend.Api.Shared;
 
 namespace Toliso.Backend.Api.Purchases;
 
@@ -18,7 +19,7 @@ public static class PurchaseOccurrenceGenerator
     {
         return purchase.Kind switch
         {
-            PurchaseKind.Single => [NewOccurrence(purchase.Id, 1, purchase.PurchaseDate, purchase.TotalAmount)],
+            PurchaseKind.Single => [NewOccurrence(purchase, 1, purchase.PurchaseDate, purchase.TotalAmount)],
             PurchaseKind.Installment => GenerateInstallments(purchase),
             PurchaseKind.Recurring => GenerateRecurringHorizon(purchase, fromOccurrenceNumber: 1, asOf: purchase.PurchaseDate),
             _ => throw new ArgumentOutOfRangeException(nameof(purchase), purchase.Kind, "Kind de compra desconhecido."),
@@ -37,6 +38,17 @@ public static class PurchaseOccurrenceGenerator
         }
 
         var horizonLimit = today.AddMonths(RecurringHorizonMonths);
+        if (purchase.Period is { } period)
+        {
+            var firstMonth = DateOnly.ParseExact(period + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            var monthsUntilLimit = (horizonLimit.Year - firstMonth.Year) * 12 + horizonLimit.Month - firstMonth.Month;
+            return GenerateRecurringHorizon(
+                purchase,
+                fromOccurrenceNumber: lastOccurrenceNumber + 1,
+                asOf: lastDueDate.AddMonths(purchase.RecurringIntervalMonths ?? 1),
+                monthsUntilLimit: monthsUntilLimit);
+        }
+
         if (lastDueDate >= horizonLimit)
         {
             return [];
@@ -60,7 +72,7 @@ public static class PurchaseOccurrenceGenerator
         {
             var amount = number == count ? baseAmount + remainder : baseAmount;
             var dueDate = purchase.PurchaseDate.AddMonths(number - 1);
-            occurrences.Add(NewOccurrence(purchase.Id, number, dueDate, amount));
+            occurrences.Add(NewOccurrence(purchase, number, dueDate, amount));
         }
 
         return occurrences;
@@ -70,23 +82,27 @@ public static class PurchaseOccurrenceGenerator
         Purchase purchase,
         int fromOccurrenceNumber,
         DateOnly asOf,
-        DateOnly? horizonLimit = null)
+        DateOnly? horizonLimit = null,
+        int? monthsUntilLimit = null)
     {
         var interval = purchase.RecurringIntervalMonths ?? 1;
         var limit = horizonLimit ?? asOf.AddMonths(RecurringHorizonMonths);
+        int? periodLimit = purchase.Period is null ? null : monthsUntilLimit ?? RecurringHorizonMonths;
 
         var occurrences = new List<PurchaseOccurrence>();
         var dueDate = asOf;
         var number = fromOccurrenceNumber;
 
-        while (dueDate < limit)
+        while (periodLimit is { } months
+            ? (number - 1) * interval < months && PeriodCalculator.CanShiftPeriod(purchase.Period, (number - 1) * interval)
+            : dueDate < limit)
         {
             if (purchase.RecurringEndsAt is { } endsAt && dueDate > endsAt)
             {
                 break;
             }
 
-            occurrences.Add(NewOccurrence(purchase.Id, number, dueDate, purchase.TotalAmount));
+            occurrences.Add(NewOccurrence(purchase, number, dueDate, purchase.TotalAmount));
             dueDate = dueDate.AddMonths(interval);
             number++;
         }
@@ -94,10 +110,13 @@ public static class PurchaseOccurrenceGenerator
         return occurrences;
     }
 
-    private static PurchaseOccurrence NewOccurrence(Guid purchaseId, int number, DateOnly dueDate, decimal amount) => new()
+    private static PurchaseOccurrence NewOccurrence(Purchase purchase, int number, DateOnly dueDate, decimal amount) => new()
     {
         Id = Guid.CreateVersion7(),
-        PurchaseId = purchaseId,
+        PurchaseId = purchase.Id,
+        Period = purchase.Period is { } period
+            ? PeriodCalculator.ShiftPeriod(period, (number - 1) * (purchase.RecurringIntervalMonths ?? 1))
+            : null,
         OccurrenceNumber = number,
         DueDate = dueDate,
         Amount = amount,

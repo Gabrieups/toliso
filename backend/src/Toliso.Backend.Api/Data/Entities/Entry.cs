@@ -9,6 +9,7 @@ public class Entry
     public required string Title { get; set; }
     public string? Description { get; set; }
     public required decimal Amount { get; set; }
+    public string? Period { get; set; }
     public required DateOnly EntryDate { get; set; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; set; }

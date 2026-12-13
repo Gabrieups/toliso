@@ -63,7 +63,7 @@ export function PeriodBar({ periods, selected, onSelect }: PeriodBarProps) {
         <PopoverTrigger asChild>
           <Button variant="ghost" className="h-9 min-w-0 flex-1 gap-2 px-2 text-xs sm:text-sm">
             <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
-            <span className="truncate">{getPeriodDisplay(selected)}</span>
+            <span className="truncate">{getPeriodDisplay(selected, { includeRange: false })}</span>
           </Button>
         </PopoverTrigger>
 

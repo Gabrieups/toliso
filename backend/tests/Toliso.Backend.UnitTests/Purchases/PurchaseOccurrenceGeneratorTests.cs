@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Toliso.Backend.Api.Data.Entities;
 using Toliso.Backend.Api.Purchases;
+using Toliso.Backend.Api.Invoices;
 
 namespace Toliso.Backend.UnitTests.Purchases;
 
@@ -81,6 +82,64 @@ public class PurchaseOccurrenceGeneratorTests
         var occurrences = PurchaseOccurrenceGenerator.GenerateInitial(purchase);
 
         occurrences.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Parcelas_usam_periodo_explicito_sem_alterar_as_datas()
+    {
+        var purchase = NewPurchase(PurchaseKind.Installment, totalAmount: 100m, totalInstallments: 3);
+        purchase.Period = "2025-12";
+
+        var occurrences = PurchaseOccurrenceGenerator.GenerateInitial(purchase);
+
+        occurrences.Select(o => o.Period).Should().Equal("2025-12", "2026-01", "2026-02");
+        occurrences[0].DueDate.Should().Be(purchase.PurchaseDate);
+        occurrences.Sum(o => o.Amount).Should().Be(100m);
+    }
+
+    [Fact]
+    public void TopUp_expande_pelo_periodo_e_independe_da_data_de_auditoria()
+    {
+        var purchase = NewPurchase(PurchaseKind.Recurring, totalAmount: 50m, recurringIntervalMonths: 1);
+        purchase.Period = "2024-12";
+        var initial = PurchaseOccurrenceGenerator.GenerateInitial(purchase);
+
+        var extension = PurchaseOccurrenceGenerator.TopUp(
+            purchase, initial[^1].OccurrenceNumber, initial[^1].DueDate, new DateOnly(2025, 2, 1));
+
+        initial.Select(o => o.Period).Should().Equal("2024-12", "2025-01", "2025-02");
+        extension.Select(o => o.Period).Should().Equal("2025-03", "2025-04");
+        extension.Select(o => o.OccurrenceNumber).Should().Equal(4, 5);
+    }
+
+    [Fact]
+    public void Fatura_combina_periodos_explicitos_e_legados_com_fechamentos_distintos()
+    {
+        var purchase = NewPurchase(PurchaseKind.Installment, totalAmount: 100m, totalInstallments: 2);
+        purchase.Period = "2025-04";
+        var occurrences = PurchaseOccurrenceGenerator.GenerateInitial(purchase);
+        occurrences[1].Period = null;
+        foreach (var occurrence in occurrences) purchase.Occurrences.Add(occurrence);
+
+        var card = new CreditCard { Id = purchase.CardId, Name = "Cartão", Bank = "Banco", Color = "#000000", ClosingDay = 20 };
+        var owner = purchase.CreatedByUserId;
+        var explicitPayment = new Entry
+        {
+            Title = "Pagamento explícito", UserId = owner, CreatedByUserId = owner,
+            Amount = 10m, EntryDate = new DateOnly(2025, 2, 17), Period = "2025-04",
+        };
+        var legacyPayment = new Entry
+        {
+            Title = "Pagamento legado", UserId = owner, CreatedByUserId = owner,
+            Amount = 5m, EntryDate = new DateOnly(2025, 2, 17),
+        };
+
+        var (invoices, blocks) = InvoiceCalculator.Calculate([card], [purchase], [explicitPayment, legacyPayment], owner, isAdmin: true);
+
+        invoices.Single(i => i.Period == "2025-04").Balance.Should().Be(40m);
+        invoices.Single(i => i.Period == "2025-02").Balance.Should().Be(45m);
+        blocks.Single(b => b.Period == "2025-03").TotalEntries.Should().Be(5m);
+        blocks.Single(b => b.Period == "2025-04").TotalEntries.Should().Be(10m);
     }
 
     private static Purchase NewPurchase(

@@ -11,6 +11,7 @@ import { Chip } from "@/components/Chip"
 import { EmptyState, Loading } from "@/components/Feedback"
 import { Field } from "@/components/Field"
 import { Glass } from "@/components/Glass"
+import { PeriodNavigator } from "@/components/PeriodNavigator"
 import { PageHeader } from "@/components/PageHeader"
 import { Segmented } from "@/components/Segmented"
 import { Sheet } from "@/components/Sheet"
@@ -24,7 +25,10 @@ import {
   getCurrentPeriod,
   getInitials,
   getPeriodDisplay,
-  isInPeriod,
+  resolvePeriod,
+  collectPeriods,
+  shiftPeriod,
+  isValidPeriod,
   sumAmount,
 } from "@toliso/core"
 
@@ -62,7 +66,8 @@ export default function AdminUsersScreen() {
   const [error, setError] = useState<string | null>(null)
   const [sendingReportId, setSendingReportId] = useState<string | null>(null)
 
-  const period = getCurrentPeriod()
+  const [period, setPeriod] = useState(getCurrentPeriod)
+  const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const load = async () => {
     try {
@@ -89,14 +94,14 @@ export default function AdminUsersScreen() {
     const map = new Map<string, { expenses: number; payments: number }>()
 
     for (const transaction of transactions) {
-      if (!isInPeriod(transaction.date, period)) continue
+      if (resolvePeriod(transaction) !== period) continue
       const current = map.get(transaction.userId) ?? { expenses: 0, payments: 0 }
       current.expenses += Number(transaction.amount)
       map.set(transaction.userId, current)
     }
 
     for (const entry of entries) {
-      if (!isInPeriod(entry.date, period)) continue
+      if (resolvePeriod(entry) !== period) continue
       const current = map.get(entry.userId) ?? { expenses: 0, payments: 0 }
       current.payments += Number(entry.amount)
       map.set(entry.userId, current)
@@ -222,6 +227,16 @@ export default function AdminUsersScreen() {
         }
       >
         <PageHeader title="Usuários" subtitle={`${users.length} cadastrados`} showBack />
+        <PeriodNavigator
+          selected={period}
+          periods={periods}
+          display={getPeriodDisplay(period, { includeRange: false })}
+          onSelect={setPeriod}
+          onOlder={() => setPeriod(shiftPeriod(period, -1))}
+          onNewer={() => setPeriod(shiftPeriod(period, 1))}
+          hasOlder={isValidPeriod(shiftPeriod(period, -1))}
+          hasNewer={isValidPeriod(shiftPeriod(period, 1))}
+        />
 
         <Field
           icon="search-outline"

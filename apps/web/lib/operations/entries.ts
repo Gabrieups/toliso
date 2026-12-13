@@ -2,6 +2,7 @@ import { entryService, invoiceService, userService } from "@/lib/dynamodb"
 import { OperationError } from "@/lib/operations/transactions"
 import { sendPushInBackground } from "@/lib/push"
 import {
+  isValidPeriod,
   paymentNotification,
   type CreateEntryPayload,
   type Entry,
@@ -14,7 +15,9 @@ import {
 
 /** Registra um pagamento. Admins podem lançar em nome de outro usuário. */
 export async function createEntry(currentUser: PublicUser, input: CreateEntryPayload): Promise<Entry> {
-  const { title, description = "", amount, targetUserId } = input
+  const { title, description = "", amount, targetUserId, period } = input
+
+  if (!isValidPeriod(period)) throw new OperationError("Informe um período válido (AAAA-MM)")
 
   if (!title || !amount) {
     throw new OperationError("Título e valor são obrigatórios")
@@ -40,6 +43,7 @@ export async function createEntry(currentUser: PublicUser, input: CreateEntryPay
     title,
     description,
     amount,
+    period,
     date: new Date().toISOString(),
   })
 

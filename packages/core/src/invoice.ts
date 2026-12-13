@@ -6,7 +6,7 @@
  * clientes veem exatamente os mesmos numeros.
  */
 
-import { getInvoicePeriod, type PeriodOptions } from "./period"
+import { resolvePeriod, getPeriodDisplay, type PeriodOptions } from "./period"
 import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "./types"
 
 /**
@@ -20,7 +20,19 @@ export function dedupeCardTransactions(cardTransactions: Transaction[]): Transac
   const grouped = new Map<string, Transaction>()
 
   for (const transaction of cardTransactions) {
-    if (transaction.recurringGroup && transaction.isInstallment) {
+    if (transaction.period != null) {
+      const group = transaction.sharedGroup ?? transaction.recurringGroup ?? transaction.installmentGroup ?? transaction.id
+      const key = JSON.stringify([group, transaction.period, transaction.recurringMonth, transaction.currentInstallment])
+      if (!grouped.has(key)) {
+        grouped.set(key, transaction.isShared ? {
+          ...transaction,
+          amount: transaction.originalAmount == null
+            ? transaction.amount
+            : transaction.originalAmount / (transaction.totalInstallments ?? 1),
+          title: transaction.title.replace(/ - (Compartilhado|Parte .+)/, ""),
+        } : transaction)
+      }
+    } else if (transaction.recurringGroup && transaction.isInstallment) {
       const key = `recurring-${transaction.recurringGroup}-${transaction.currentInstallment || 1}`
       if (!grouped.has(key)) {
         grouped.set(key, {
@@ -75,7 +87,19 @@ export function groupSharedTransactions(transactions: Transaction[]): Transactio
   const individual: Transaction[] = []
 
   for (const transaction of transactions) {
-    if (transaction.isShared && transaction.installmentGroup) {
+    if (transaction.isShared && transaction.sharedGroup) {
+      const key = JSON.stringify([transaction.sharedGroup, transaction.period, transaction.recurringMonth, transaction.currentInstallment])
+      if (!grouped[key]) {
+        grouped[key] = {
+          ...transaction,
+          title: transaction.title.replace(/ - (Compartilhado|Parte .+)$/, ""),
+          amount: transaction.originalAmount == null
+            ? transaction.amount
+            : transaction.originalAmount / (transaction.totalInstallments ?? 1),
+          description: `Despesa compartilhada entre ${transaction.sharedUserNames?.join(", ") ?? ""}`,
+        }
+      }
+    } else if (transaction.isShared && transaction.installmentGroup) {
       const key = `${transaction.installmentGroup}-${transaction.currentInstallment || 1}`
       if (!grouped[key]) {
         grouped[key] = {
@@ -133,10 +157,9 @@ export function buildInvoices(
     const transactionsByPeriod = new Map<string, { transactions: Transaction[]; periodDisplay: string }>()
 
     for (const transaction of finalTransactions) {
-      const { period, periodDisplay } = getInvoicePeriod(new Date(transaction.date), {
-        ...periodOptions,
-        closingDate: card.closingDate,
-      })
+      const options = { ...periodOptions, closingDate: card.closingDate }
+      const period = resolvePeriod(transaction, options)
+      const periodDisplay = getPeriodDisplay(period, options)
       if (!transactionsByPeriod.has(period)) {
         transactionsByPeriod.set(period, { transactions: [], periodDisplay })
       }
@@ -147,11 +170,7 @@ export function buildInvoices(
       const totalExpenses = sumAmount(periodTransactions)
 
       const periodEntries = entries.filter((entry) => {
-        const { period: entryPeriod } = getInvoicePeriod(new Date(entry.date), {
-          ...periodOptions,
-          closingDate: card.closingDate,
-        })
-        return entryPeriod === period
+        return resolvePeriod(entry, { closingDate: card.closingDate }) === period
       })
       const paymentsApplied = sumAmount(periodEntries)
 
@@ -175,7 +194,8 @@ export function buildInvoices(
   const entriesByPeriod = new Map<string, { entries: Entry[]; periodDisplay: string }>()
 
   for (const entry of entries) {
-    const { period, periodDisplay } = getInvoicePeriod(new Date(entry.date), periodOptions)
+    const period = resolvePeriod(entry, periodOptions)
+    const periodDisplay = getPeriodDisplay(period, periodOptions)
     if (!entriesByPeriod.has(period)) {
       entriesByPeriod.set(period, { entries: [], periodDisplay })
     }

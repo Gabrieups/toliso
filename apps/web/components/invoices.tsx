@@ -371,6 +371,7 @@ export function Invoices() {
       )}
 
       <AddEntryModal
+        initialPeriod={selectedPeriod}
         isOpen={isAddEntryModalOpen}
         onClose={() => setIsAddEntryModalOpen(false)}
         onAddEntry={loadData}

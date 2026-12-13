@@ -8,7 +8,7 @@ namespace Toliso.Backend.Api.Purchases.ListPurchases;
 
 public record PurchaseShareItem(Guid UserId, decimal ShareAmount, bool IsPrimary);
 
-public record PurchaseOccurrenceItem(int OccurrenceNumber, DateOnly DueDate, decimal Amount);
+public record PurchaseOccurrenceItem(int OccurrenceNumber, DateOnly DueDate, decimal Amount, string? Period);
 
 public record PurchaseListItem(
     Guid Id,
@@ -18,6 +18,7 @@ public record PurchaseListItem(
     Guid CardId,
     PurchaseKind Kind,
     DateOnly PurchaseDate,
+    string? Period,
     IReadOnlyList<PurchaseShareItem> Shares,
     IReadOnlyList<PurchaseOccurrenceItem> Occurrences);
 
@@ -54,8 +55,9 @@ public static class ListPurchasesEndpoint
             p.CardId,
             p.Kind,
             p.PurchaseDate,
+            p.Period,
             p.Shares.Select(s => new PurchaseShareItem(s.UserId, s.ShareAmount, s.IsPrimary)).ToList(),
-            p.Occurrences.OrderBy(o => o.OccurrenceNumber).Select(o => new PurchaseOccurrenceItem(o.OccurrenceNumber, o.DueDate, o.Amount)).ToList()));
+            p.Occurrences.OrderBy(o => o.OccurrenceNumber).Select(o => new PurchaseOccurrenceItem(o.OccurrenceNumber, o.DueDate, o.Amount, o.Period)).ToList()));
 
         return Results.Ok(items);
     }

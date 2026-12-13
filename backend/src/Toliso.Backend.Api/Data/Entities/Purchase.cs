@@ -17,6 +17,7 @@ public class Purchase
     /// <summary>Valor cheio da compra, antes de dividir entre pessoas ou parcelas.</summary>
     public required decimal TotalAmount { get; set; }
 
+    public string? Period { get; set; }
     public required DateOnly PurchaseDate { get; set; }
     public PurchaseDivisionType DivisionType { get; set; } = PurchaseDivisionType.Equal;
     public required PurchaseKind Kind { get; set; }

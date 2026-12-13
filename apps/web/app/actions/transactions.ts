@@ -45,6 +45,7 @@ export async function createTransactionAction(formData: FormData) {
   const targetUserId = formData.get("targetUserId") as string | null
 
   const payload: CreateTransactionPayload = {
+    period: String(formData.get("period") ?? ""),
     title: (formData.get("title") as string) || "",
     description: (formData.get("description") as string) || "",
     amount: parseAmount((formData.get("amount") as string) || ""),

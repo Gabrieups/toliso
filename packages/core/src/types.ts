@@ -51,6 +51,7 @@ export interface Transaction {
   originalAmount?: number
   cardId: string
   cardName: string
+  period?: string | null
   date: string
   // Parcelamento
   isInstallment: boolean
@@ -58,6 +59,7 @@ export interface Transaction {
   currentInstallment?: number
   installmentGroup?: string
   // Divisao entre usuarios
+  sharedGroup?: string
   isShared: boolean
   divisionType?: DivisionType
   sharedWith?: string[]
@@ -78,6 +80,7 @@ export interface Entry {
   title: string
   description: string
   amount: number
+  period?: string | null
   date: string
   createdAt: string
   updatedAt: string

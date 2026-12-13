@@ -12,6 +12,7 @@ public class PurchaseOccurrence
     public Guid Id { get; init; }
     public required Guid PurchaseId { get; set; }
     public required int OccurrenceNumber { get; set; }
+    public string? Period { get; set; }
     public required DateOnly DueDate { get; set; }
 
     /// <summary>Valor cheio desta ocorrencia (antes de aplicar a fatia de cada PurchaseShare).</summary>
