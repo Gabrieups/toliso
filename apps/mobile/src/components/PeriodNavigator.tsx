@@ -59,10 +59,10 @@ export function PeriodNavigator({
 
   return (
     <>
-      <Glass corner="pill" variant="soft" elevation="flat" contentStyle={styles.bar}>
+      <Glass corner="md" elevation="flat" contentStyle={styles.bar}>
         <ArrowButton icon="chevron-back" onPress={onOlder} disabled={!hasOlder} label="Período anterior" />
 
-        <Pressable onPress={openPicker} style={styles.center} accessibilityRole="button" accessibilityLabel={`Período ${display}. Toque para escolher outro`}>
+        <Pressable onPress={openPicker} style={({ pressed }) => [styles.center, pressed && { opacity: 0.65 }]} accessibilityRole="button" accessibilityLabel={`Período ${display}. Toque para escolher outro`}>
           <Ionicons name="calendar-outline" size={16} color={theme.accent.primary} />
           <Text variant="caption" numberOfLines={1} style={styles.label}>
             {display}
@@ -154,11 +154,13 @@ function ArrowButton({
         onPress()
       }}
       disabled={disabled}
-      hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      style={[styles.arrow, { backgroundColor: theme.glass.fillSoft, opacity: disabled ? 0.3 : 1 }]}
+      style={({ pressed }) => [
+        styles.arrow,
+        { backgroundColor: pressed ? theme.tint.neutral : "transparent", opacity: disabled ? 0.35 : 1 },
+      ]}
     >
       <Ionicons name={icon} size={18} color={theme.text.primary} />
     </Pressable>
@@ -170,9 +172,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
+    paddingHorizontal: 2,
+    gap: spacing.xs,
   },
   center: {
     flex: 1,
@@ -180,15 +181,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
+    minHeight: 44,
   },
   label: {
     flexShrink: 1,
   },
   arrow: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 44,
+    height: 44,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
   },

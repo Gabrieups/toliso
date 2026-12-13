@@ -1,16 +1,17 @@
 import { Ionicons } from "@expo/vector-icons"
 import { Redirect } from "expo-router"
 import React, { useState } from "react"
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ApiError } from "@/api/client"
 import { Button } from "@/components/Button"
 import { Field } from "@/components/Field"
 import { Glass } from "@/components/Glass"
+import { SignaturePanel } from "@/components/SignaturePanel"
 import { Text } from "@/components/Text"
 import { useAuth } from "@/state/auth"
 import { useTheme, useThemeControls } from "@/theme/ThemeProvider"
-import { radius, spacing } from "@/theme/tokens"
+import { radius, signature, spacing } from "@/theme/tokens"
 
 /** Tela de acesso. Mesmas credenciais e regras da plataforma web. */
 export default function LoginScreen() {
@@ -53,34 +54,38 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.topBar}>
-          <Pressable
-            onPress={toggle}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Alternar tema"
-            style={[styles.themeButton, { backgroundColor: theme.glass.fill, borderColor: theme.glass.border }]}
-          >
-            <Ionicons
-              name={preference === "light" ? "sunny-outline" : "moon-outline"}
-              size={18}
-              color={theme.text.primary}
-            />
-          </Pressable>
-        </View>
-
-        <View style={styles.brand}>
-          <View style={styles.brandRow}>
-            <Image source={require("../assets/logo-mark.png")} style={styles.logoMark} resizeMode="contain" />
-            <Text variant="display">To Liso</Text>
+        <SignaturePanel style={styles.brand}>
+          <View style={styles.topBar}>
+            <View style={styles.brandRow}>
+              <View style={styles.logoMark}>
+                <Ionicons name="card-outline" size={19} color={signature.ink} />
+              </View>
+              <Text variant="heading" style={styles.brandName}>To Liso</Text>
+            </View>
+            <Pressable
+              onPress={toggle}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Alternar tema"
+              style={({ pressed }) => [styles.themeButton, pressed && { opacity: 0.65 }]}
+            >
+              <Ionicons
+                name={preference === "light" ? "moon-outline" : "sunny-outline"}
+                size={18}
+                color={signature.text}
+              />
+            </Pressable>
           </View>
-          <Text variant="body" tone="secondary" style={styles.tagline}>
-            Controle de gastos no cartão, dividido com quem importa.
+          <Text variant="display" style={{ color: signature.text }}>
+            Controle seus gastos no <Text variant="display" style={{ color: signature.accent }}>cartão.</Text>
           </Text>
-        </View>
+          <Text variant="caption" style={styles.tagline}>
+            Divida despesas e acompanhe seus pagamentos em um só lugar.
+          </Text>
+        </SignaturePanel>
 
-        <Glass variant="strong" corner="xl" elevation="floating" contentStyle={styles.card}>
-          <Text variant="heading">Entrar</Text>
+        <Glass corner="lg" elevation="flat" contentStyle={styles.card}>
+          <Text variant="title" accessibilityRole="header">Entrar</Text>
 
           {error ? (
             <View style={[styles.errorBox, { backgroundColor: theme.tint.negative, borderColor: `${theme.accent.danger}55` }]}>
@@ -136,11 +141,16 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: "center",
+    width: "100%",
+    maxWidth: 530,
+    alignSelf: "center",
     paddingHorizontal: spacing.xl,
-    gap: spacing.xxl,
+    gap: spacing.lg,
   },
   topBar: {
-    alignItems: "flex-end",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   themeButton: {
     width: 40,
@@ -149,10 +159,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: "rgba(243,248,239,0.32)",
+    backgroundColor: "rgba(0,0,0,0.11)",
   },
   brand: {
-    alignItems: "center",
-    gap: spacing.sm,
+    padding: spacing.xl,
+    gap: spacing.lg,
   },
   brandRow: {
     flexDirection: "row",
@@ -160,15 +172,23 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   logoMark: {
-    width: 44,
-    height: 44,
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.sm,
+    backgroundColor: signature.accent,
+  },
+  brandName: {
+    color: signature.text,
+    fontWeight: "700",
   },
   tagline: {
-    textAlign: "center",
-    maxWidth: 300,
+    color: signature.muted,
+    maxWidth: 265,
   },
   card: {
-    padding: spacing.xxl,
+    padding: spacing.xl,
     gap: spacing.lg,
   },
   errorBox: {

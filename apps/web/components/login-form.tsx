@@ -48,101 +48,102 @@ export function LoginForm({ onLogin }: LoginFormProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex justify-end p-4">
-        <ThemeToggleCompact />
-      </header>
-
-      <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md animate-fade-in-up">
-          {/* Marca */}
-          <div className="mb-8 flex flex-col items-center gap-3 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary shadow-glass-lg">
-              <CreditCard className="h-7 w-7 text-primary-foreground" />
-            </div>
-            <h1 className="text-3xl font-bold tracking-tight">To Liso</h1>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              Controle de gastos no cartão, dividido com quem importa.
-            </p>
+    <main className="mx-auto grid min-h-dvh max-w-[96rem] gap-5 p-4 sm:p-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="signature-panel login-panel flex flex-col justify-between gap-8 rounded-2xl p-6 sm:p-10 lg:min-h-[34rem] lg:gap-16 lg:p-12 xl:p-16">
+        <div className="signature-content flex items-center gap-3">
+          <div className="brand-mark grid size-9 place-items-center rounded-[11px]">
+            <CreditCard aria-hidden className="size-[18px]" />
           </div>
+          <span className="text-xl font-bold tracking-[-0.065em]">To Liso</span>
+        </div>
+        <p className="signature-content max-w-[12ch] text-[clamp(2rem,5vw,5.25rem)] font-medium leading-[1.02] tracking-[-0.065em]">
+          Controle seus gastos no <span className="text-[var(--signature-accent)]">cartão.</span>
+        </p>
+        <p className="signature-content max-w-[27ch] text-sm leading-relaxed text-[var(--signature-muted)] sm:text-base">
+          Divida despesas e acompanhe seus pagamentos em um só lugar.
+        </p>
+      </div>
 
-          <div className="glass glass-strong rounded-2xl p-6 sm:p-8">
-            <h2 className="text-lg font-semibold">Entrar</h2>
+      <div className="relative flex min-w-0 flex-col justify-center px-1 pb-6 sm:px-6 lg:px-10">
+        <header className="mb-4 flex justify-end lg:absolute lg:inset-x-0 lg:top-4 lg:m-0 lg:px-4">
+          <ThemeToggleCompact />
+        </header>
+        <div className="mx-auto w-full max-w-[25rem] rounded-xl border bg-card p-5 sm:p-8">
+          <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.055em]">Entrar</h1>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-              {error && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs text-muted-foreground">
-                  E-mail
-                </Label>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs text-muted-foreground">
+                E-mail
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="voce@email.com"
+                autoComplete="email"
+                required
+                disabled={isLoading}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-xs text-muted-foreground">
+                Senha
+              </Label>
+              <div className="relative">
                 <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="voce@email.com"
-                  autoComplete="email"
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Sua senha"
+                  autoComplete="current-password"
                   required
                   disabled={isLoading}
+                  className="pr-12"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  disabled={isLoading}
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-xs text-muted-foreground">
-                  Senha
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Sua senha"
-                    autoComplete="current-password"
-                    required
-                    disabled={isLoading}
-                    className="pr-12"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    disabled={isLoading}
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
+            <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
+                  Entrando...
+                </>
+              ) : (
+                <>
+                  Entrar
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </Button>
+          </form>
 
-              <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Entrando...
-                  </>
-                ) : (
-                  <>
-                    Entrar
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </Button>
-            </form>
-
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              Não tem uma conta? Peça acesso ao administrador.
-            </p>
-          </div>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            Não tem uma conta? Peça acesso ao administrador.
+          </p>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }

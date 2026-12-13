@@ -1,41 +1,20 @@
-/**
- * Design tokens do To Liso mobile.
- *
- * A linguagem visual é "liquid glass": um fundo com gradiente profundo e
- * manchas de cor desfocadas, sobre o qual flutuam superfícies translúcidas com
- * desfoque, borda-fio de 1px e um brilho sutil no topo. As cores de marca
- * (verde/turquesa) são as mesmas da plataforma web, para que as duas pareçam o
- * mesmo produto.
- */
-
-export const palette = {
-  primary: "#2ECC71",
-  primaryDark: "#27AE60",
-  primaryDeep: "#1E8449",
-  secondary: "#1ABC9C",
-  secondaryDark: "#16A085",
-  danger: "#E74C3C",
-  dangerSoft: "#F1786B",
-  warning: "#F1C40F",
-  info: "#4AA8FF",
+export const signature = {
+  ink: "#142F25",
+  accent: "#DAEEA6",
+  text: "#F3F8EF",
+  muted: "#CBDECE",
+  gradient: ["#142D24", "#1A3D2C", "#28543A"],
 } as const
 
 export interface ThemeTokens {
   mode: "light" | "dark"
-  /** Gradiente de fundo da tela, de cima para baixo. */
-  backdrop: [string, string, string]
-  /** Manchas de cor desfocadas que dão o efeito "liquid". */
-  orbs: { primary: string; secondary: string; tertiary: string }
-  /** Gradiente sólido dos formulários — fundo opaco, sem transparência. */
-  surface: [string, string]
-  /** Preenchimento das superfícies de vidro. */
+  background: string
   glass: {
     fill: string
     fillStrong: string
     fillSoft: string
     border: string
     borderStrong: string
-    highlight: string
     shadow: string
   }
   text: {
@@ -54,7 +33,6 @@ export interface ThemeTokens {
     positive: string
     negative: string
   }
-  /** Fundos de tags/badges com transparência. */
   tint: {
     positive: string
     negative: string
@@ -62,100 +40,85 @@ export interface ThemeTokens {
     info: string
     warning: string
   }
-  /** Intensidade do BlurView por tipo de superfície. */
-  blur: { subtle: number; card: number; bar: number; modal: number }
+  blur: { modal: number }
   blurTint: "light" | "dark"
   statusBar: "light" | "dark"
 }
 
 const dark: ThemeTokens = {
   mode: "dark",
-  backdrop: ["#222224", "#191A1C", "#313233"],
-  orbs: {
-    primary: "rgba(88, 214, 151, 0.50)",
-    secondary: "rgba(64, 210, 199, 0.42)",
-    tertiary: "rgba(90, 168, 235, 0.36)",
-  },
-  surface: ["#26282B", "#1C2320"],
+  background: "#111713",
   glass: {
-    fill: "rgba(255, 255, 255, 0.30)",
-    fillStrong: "rgba(255, 255, 255, 0.42)",
-    fillSoft: "rgba(255, 255, 255, 0.20)",
-    border: "rgba(255, 255, 255, 0.20)",
-    borderStrong: "rgba(255, 255, 255, 0.28)",
-    highlight: "rgba(255, 255, 255, 0.26)",
-    shadow: "#000000",
+    fill: "#1B231E",
+    fillStrong: "#212B24",
+    fillSoft: "#1B231E",
+    border: "#343F36",
+    borderStrong: "#4B5A4D",
+    shadow: "#020503",
   },
   text: {
-    primary: "#F2F6F8",
-    secondary: "rgba(242, 246, 248, 0.68)",
-    muted: "rgba(242, 246, 248, 0.42)",
-    inverse: "#06121A",
+    primary: "#F0F3E9",
+    secondary: "#BBC7B9",
+    muted: "#A0AEA0",
+    inverse: "#13271C",
   },
   accent: {
-    primary: palette.primary,
-    primaryDark: palette.primaryDark,
-    secondary: palette.secondary,
-    danger: "#FF6B5E",
-    warning: palette.warning,
-    info: palette.info,
-    positive: "#3FE08A",
-    negative: "#FF7A6D",
+    primary: "#C2E38E",
+    primaryDark: "#A8D174",
+    secondary: "#88C49C",
+    danger: "#FDAA99",
+    warning: "#F0C779",
+    info: "#98C7E8",
+    positive: "#C2E38E",
+    negative: "#FDAA99",
   },
   tint: {
-    positive: "rgba(46, 204, 113, 0.16)",
-    negative: "rgba(231, 76, 60, 0.16)",
-    neutral: "rgba(255, 255, 255, 0.08)",
-    info: "rgba(74, 168, 255, 0.16)",
-    warning: "rgba(241, 196, 15, 0.16)",
+    positive: "rgba(194, 227, 142, 0.13)",
+    negative: "rgba(253, 170, 153, 0.12)",
+    neutral: "#29342C",
+    info: "rgba(152, 199, 232, 0.14)",
+    warning: "rgba(240, 199, 121, 0.14)",
   },
-  blur: { subtle: 18, card: 28, bar: 40, modal: 50 },
+  blur: { modal: 36 },
   blurTint: "dark",
   statusBar: "light",
 }
 
 const light: ThemeTokens = {
   mode: "light",
-  backdrop: ["#F8F8F8", "#F5F5F5", "#F2F2F2"],
-  orbs: {
-    primary: "rgba(88, 214, 151, 0.42)",
-    secondary: "rgba(64, 210, 199, 0.36)",
-    tertiary: "rgba(90, 168, 235, 0.30)",
-  },
-  surface: ["#FFFFFF", "#F1F9F5"],
+  background: "#F5F6F0",
   glass: {
-    fill: "rgba(255, 255, 255, 0.58)",
-    fillStrong: "rgba(255, 255, 255, 0.78)",
-    fillSoft: "rgba(255, 255, 255, 0.38)",
-    border: "rgba(15, 40, 60, 0.08)",
-    borderStrong: "rgba(15, 40, 60, 0.14)",
-    highlight: "rgba(255, 255, 255, 0.90)",
-    shadow: "#1B3A4B",
+    fill: "#FCFCF9",
+    fillStrong: "#FFFFFB",
+    fillSoft: "#FCFCF9",
+    border: "#D8DED2",
+    borderStrong: "#BCC8B9",
+    shadow: "#152D20",
   },
   text: {
-    primary: "#0F2233",
-    secondary: "rgba(15, 34, 51, 0.66)",
-    muted: "rgba(15, 34, 51, 0.42)",
-    inverse: "#FFFFFF",
+    primary: "#192A21",
+    secondary: "#48574C",
+    muted: "#5B685D",
+    inverse: "#FAFFF4",
   },
   accent: {
-    primary: palette.primaryDark,
-    primaryDark: palette.primaryDeep,
-    secondary: palette.secondaryDark,
-    danger: "#D64231",
-    warning: "#C79A06",
-    info: "#1F7FD6",
-    positive: palette.primaryDark,
-    negative: "#D64231",
+    primary: "#1E5C3F",
+    primaryDark: "#164730",
+    secondary: "#367953",
+    danger: "#9E3D31",
+    warning: "#785516",
+    info: "#245D82",
+    positive: "#1E5C3F",
+    negative: "#9E3D31",
   },
   tint: {
-    positive: "rgba(46, 204, 113, 0.14)",
-    negative: "rgba(231, 76, 60, 0.12)",
-    neutral: "rgba(15, 40, 60, 0.06)",
-    info: "rgba(31, 127, 214, 0.12)",
-    warning: "rgba(241, 196, 15, 0.18)",
+    positive: "#E5EEDC",
+    negative: "#F8E8E2",
+    neutral: "#EBEDE5",
+    info: "#E5EEF6",
+    warning: "#F7EEDB",
   },
-  blur: { subtle: 24, card: 34, bar: 50, modal: 60 },
+  blur: { modal: 24 },
   blurTint: "light",
   statusBar: "dark",
 }
@@ -182,8 +145,8 @@ export const radius = {
 } as const
 
 export const typography = {
-  display: { fontSize: 34, lineHeight: 40, fontWeight: "700" as const, letterSpacing: -0.6 },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: "700" as const, letterSpacing: -0.4 },
+  display: { fontSize: 34, lineHeight: 39, fontWeight: "700" as const, letterSpacing: -1.4 },
+  title: { fontSize: 30, lineHeight: 35, fontWeight: "700" as const, letterSpacing: -1.1 },
   heading: { fontSize: 18, lineHeight: 24, fontWeight: "600" as const, letterSpacing: -0.2 },
   body: { fontSize: 15, lineHeight: 21, fontWeight: "500" as const },
   bodyStrong: { fontSize: 15, lineHeight: 21, fontWeight: "600" as const },

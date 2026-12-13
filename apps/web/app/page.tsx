@@ -134,15 +134,15 @@ export default function Page() {
   const currentPageElement = useMemo(() => {
     switch (currentPage) {
       case "home":
-        return <Home onLogout={handleLogout} userRole={userRole} />
+        return <Home userName={userName} userRole={userRole} />
       case "dashboard":
         return userRole === "admin" ? (
           <Dashboard onLogout={handleLogout} currentPage={currentPage} userRole={userRole} />
         ) : (
-          <Home onLogout={handleLogout} userRole={userRole} />
+          <Home userName={userName} userRole={userRole} />
         )
       case "invoices":
-        return userRole === "admin" ? <Invoices /> : <Home onLogout={handleLogout} userRole={userRole} />
+        return userRole === "admin" ? <Invoices /> : <Home userName={userName} userRole={userRole} />
       case "admin-users":
         return <AdminUsers />
       case "admin-cards":
@@ -150,7 +150,7 @@ export default function Page() {
       case "settings":
         return <Settings userName={userName} userRole={userRole} />
       default:
-        return <Home onLogout={handleLogout} userRole={userRole} />
+        return <Home userName={userName} userRole={userRole} />
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, userRole, userName])
@@ -176,6 +176,8 @@ export default function Page() {
     }
   }, [currentPage, userRole])
 
+  const isHome = pageMeta.title === "Início"
+
   return (
     <ThemeProvider>
       {isLoading ? (
@@ -190,7 +192,7 @@ export default function Page() {
         <LoginForm onLogin={handleLogin} />
       ) : (
         <SyncProvider>
-          <SidebarProvider defaultOpen={false}>
+          <SidebarProvider style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}>
             <AppSidebar
               currentPage={currentPage}
               onPageChange={setCurrentPage}
@@ -198,21 +200,28 @@ export default function Page() {
               userRole={userRole}
               userName={userName}
             />
-            <SidebarInset>
-              {/*
-                Cabeçalho fixo em vidro: o conteúdo desliza por baixo dele, o que
-                mantém o título e o botão de sincronizar sempre acessíveis.
-              */}
-              <header className="glass glass-strong sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 rounded-none border-x-0 border-t-0 px-4 [will-change:transform]">
-                <CustomSidebarTrigger />
-                <div className="min-w-0 flex-1">
-                  <h1 className="truncate text-base font-semibold leading-tight">{pageMeta.title}</h1>
-                  <p className="truncate text-xs text-muted-foreground">{pageMeta.subtitle}</p>
+            <SidebarInset className="min-w-0">
+              <header className="workspace-bar sticky top-0 z-30 border-b">
+                <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-3 px-4 sm:h-16 sm:px-8 lg:px-10">
+                  <CustomSidebarTrigger />
+                  <span className="flex-1 text-sm font-semibold">
+                    <span className="md:hidden">To Liso</span>
+                    <span className="hidden md:inline">{pageMeta.title}</span>
+                  </span>
+                  <SyncButton />
                 </div>
-                <SyncButton />
               </header>
-
-              <div className="mx-auto w-full max-w-6xl flex-1 px-3 pb-16 pt-4 sm:px-6">{currentPageElement}</div>
+              <div className="mx-auto w-full max-w-[76rem] flex-1 px-4 pb-12 pt-6 sm:px-8 sm:pt-9 lg:px-10">
+                {isHome ? null : (
+                  <div className="mb-6 space-y-2">
+                    <h1 className="text-[2rem] font-semibold leading-none tracking-[-0.05em] sm:text-[2.75rem]">
+                      {pageMeta.title}
+                    </h1>
+                    <p className="text-sm text-muted-foreground">{pageMeta.subtitle}</p>
+                  </div>
+                )}
+                {currentPageElement}
+              </div>
             </SidebarInset>
           </SidebarProvider>
         </SyncProvider>

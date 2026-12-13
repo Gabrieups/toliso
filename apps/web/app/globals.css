@@ -2,292 +2,248 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Sistema visual "liquid glass".
- *
- * O fundo é um gradiente com manchas de cor desfocadas; sobre ele flutuam
- * superfícies translúcidas com `backdrop-blur`, borda-fio de 1px e um brilho no
- * topo simulando a luz batendo na quina do painel. As cores de marca são as
- * mesmas do aplicativo mobile, para que web e app pareçam o mesmo produto.
- */
-
 @layer base {
   :root {
-    /* Superfícies translúcidas — o `/` no final permite compor a opacidade. */
-    --background: 210 40% 98%;
-    --foreground: 205 55% 13%;
-    --card: 0 0% 100%;
-    --card-foreground: 205 55% 13%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 205 55% 13%;
-
-    --primary: 145 63% 42%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 174 72% 40%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 205 25% 94%;
-    --muted-foreground: 205 15% 42%;
-    --accent: 174 72% 40%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 6 72% 51%;
+    --background: 72 22% 95%;
+    --foreground: 151 24% 13%;
+    --card: 60 25% 98%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 151 51% 24%;
+    --primary-foreground: 75 60% 96%;
+    --secondary: 151 47% 28%;
+    --secondary-foreground: var(--primary-foreground);
+    --muted: 77 14% 91%;
+    --muted-foreground: 145 9% 36%;
+    --accent: 85 23% 89%;
+    --accent-foreground: var(--foreground);
+    --destructive: 8 57% 40%;
     --destructive-foreground: 0 0% 100%;
+    --border: 85 13% 86%;
+    --input: 85 10% 78%;
+    --ring: 151 51% 33%;
+    --radius: 0.875rem;
 
-    --border: 205 30% 88%;
-    --input: 205 30% 88%;
-    --ring: 145 63% 42%;
-    --radius: 1rem;
+    --chart-1: var(--primary);
+    --chart-2: 84 37% 38%;
+    --chart-3: var(--destructive);
+    --chart-4: 200 18% 43%;
+    --chart-5: 151 35% 30%;
 
-    --chart-1: 145 63% 42%;
-    --chart-2: 174 72% 40%;
-    --chart-3: 6 72% 51%;
-    --chart-4: 205 15% 52%;
-    --chart-5: 205 55% 20%;
+    --sidebar-background: 60 25% 98%;
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--muted);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 205 55% 13%;
-    --sidebar-primary: 145 63% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 205 25% 94%;
-    --sidebar-accent-foreground: 205 55% 13%;
-    --sidebar-border: 205 30% 88%;
-    --sidebar-ring: 145 63% 42%;
+    --glass-fill: 252 252 249;
+    --glass-fill-strong: 255 255 251;
+    --glass-fill-soft: 235 237 229;
+    --glass-row-fill: 252 252 249;
+    --glass-row-fill-hover: 247 248 241;
+    --glass-border: 38 57 42 / 0.13;
+    --glass-border-strong: 38 57 42 / 0.22;
+    --glass-shadow: 20 44 30 / 0.23;
 
-    /* Tokens do vidro */
-    --glass-fill: 255 255 255 / 0.62;
-    --glass-fill-strong: 255 255 255 / 0.82;
-    --glass-fill-soft: 255 255 255 / 0.4;
-    --glass-row-fill: 255 255 255 / 0.86;
-    --glass-row-fill-hover: 255 255 255 / 0.96;
-    --glass-border: 15 40 60 / 0.1;
-    --glass-border-strong: 15 40 60 / 0.16;
-    --glass-sheen: 255 255 255 / 0.9;
-    --glass-shadow: 27 58 75 / 0.12;
-
-    --backdrop-from: #f7fafc;
-    --backdrop-via: #eef5f2;
-    --backdrop-to: #e6f1f6;
-    --orb-primary: rgb(46 204 113 / 0.3);
-    --orb-secondary: rgb(26 188 156 / 0.24);
-    --orb-tertiary: rgb(74 168 255 / 0.2);
+    --signature-ink: #142f25;
+    --signature-accent: #daeea6;
+    --signature-muted: #cbdece;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .dark {
-    --background: 215 45% 5%;
-    --foreground: 195 30% 96%;
-    --card: 213 30% 10%;
-    --card-foreground: 195 30% 96%;
-    --popover: 213 32% 9%;
-    --popover-foreground: 195 30% 96%;
+    --background: 140 15% 8%;
+    --foreground: 77 24% 93%;
+    --card: 144 13% 12%;
+    --primary: 83 59% 73%;
+    --primary-foreground: 151 30% 10%;
+    --secondary: 130 30% 63%;
+    --muted: 143 12% 16%;
+    --muted-foreground: 115 10% 70%;
+    --accent: 143 17% 22%;
+    --destructive: 10 80% 75%;
+    --destructive-foreground: 10 47% 13%;
+    --border: 143 12% 22%;
+    --input: 143 10% 31%;
+    --ring: var(--primary);
+    --chart-2: 150 30% 66%;
+    --chart-4: 200 30% 67%;
+    --chart-5: 78 20% 65%;
+    --sidebar-background: 145 13% 10%;
 
-    --primary: 145 63% 47%;
-    --primary-foreground: 205 60% 6%;
-    --secondary: 174 65% 45%;
-    --secondary-foreground: 205 60% 6%;
-    --muted: 213 22% 17%;
-    --muted-foreground: 200 12% 66%;
-    --accent: 174 65% 45%;
-    --accent-foreground: 205 60% 6%;
-    --destructive: 6 78% 62%;
-    --destructive-foreground: 205 60% 6%;
-
-    --border: 210 20% 22%;
-    --input: 210 20% 22%;
-    --ring: 145 63% 47%;
-
-    --sidebar-background: 214 34% 8%;
-    --sidebar-foreground: 195 30% 96%;
-    --sidebar-primary: 145 63% 47%;
-    --sidebar-primary-foreground: 205 60% 6%;
-    --sidebar-accent: 213 22% 16%;
-    --sidebar-accent-foreground: 195 30% 96%;
-    --sidebar-border: 210 20% 20%;
-    --sidebar-ring: 145 63% 47%;
-
-    --glass-fill: 255 255 255 / 0.06;
-    --glass-fill-strong: 255 255 255 / 0.1;
-    --glass-fill-soft: 255 255 255 / 0.035;
-    --glass-row-fill: 20 28 38 / 0.86;
-    --glass-row-fill-hover: 24 33 44 / 0.94;
-    --glass-border: 255 255 255 / 0.1;
-    --glass-border-strong: 255 255 255 / 0.18;
-    --glass-sheen: 255 255 255 / 0.22;
-    --glass-shadow: 0 0 0 / 0.5;
-
-    --backdrop-from: #05070d;
-    --backdrop-via: #0a1019;
-    --backdrop-to: #0c1a18;
-    --orb-primary: rgb(46 204 113 / 0.26);
-    --orb-secondary: rgb(26 188 156 / 0.2);
-    --orb-tertiary: rgb(74 168 255 / 0.16);
+    --glass-fill: 26 34 29;
+    --glass-fill-strong: 32 41 35;
+    --glass-fill-soft: 34 42 37;
+    --glass-row-fill: 28 35 31;
+    --glass-row-fill-hover: 34 44 38;
+    --glass-border: 204 230 208 / 0.13;
+    --glass-border-strong: 204 230 208 / 0.22;
+    --glass-shadow: 0 0 0 / 0.58;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   html {
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply text-foreground;
-    overflow-x: hidden;
-    background-color: var(--backdrop-from);
-    /*
-     * Gradiente de base + manchas de cor: é o que o `backdrop-blur` refrata.
-     * Importante: sem `background-attachment: fixed`. Um fundo fixo obriga o
-     * navegador a recalcular o blur de cada painel de vidro a cada frame de
-     * rolagem (a posição relativa entre o painel e o que há atrás dele muda
-     * o tempo todo); com o fundo rolando junto do conteúdo essa posição
-     * relativa fica estável e o blur pode ser reaproveitado pelo compositor.
-     */
-    background-image:
-      radial-gradient(60rem 40rem at 12% -10%, var(--orb-primary), transparent 60%),
-      radial-gradient(50rem 36rem at 105% 22%, var(--orb-secondary), transparent 62%),
-      radial-gradient(55rem 42rem at -10% 92%, var(--orb-tertiary), transparent 60%),
-      linear-gradient(160deg, var(--backdrop-from) 0%, var(--backdrop-via) 52%, var(--backdrop-to) 100%);
+    @apply bg-background text-foreground;
     min-height: 100dvh;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Valores monetários não "dançam" ao atualizar. */
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
   ::selection {
-    background-color: hsl(var(--primary) / 0.25);
-  }
-
-  /* Barra de rolagem discreta, coerente com o tema. */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
-  }
-
-  *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.3);
-    border-radius: 999px;
-    border: 3px solid transparent;
-    background-clip: content-box;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--muted-foreground) / 0.5);
+    background-color: hsl(var(--primary) / 0.23);
   }
 }
 
 @layer components {
-  /*
-   * Superfície de vidro.
-   *
-   * O `::before` desenha o filete de luz no topo — sem ele o painel parece um
-   * retângulo translúcido qualquer, e não vidro.
-   */
-  .glass {
-    position: relative;
-    background-color: rgb(var(--glass-fill));
-    border: 1px solid rgb(var(--glass-border));
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    box-shadow: 0 8px 32px -12px rgb(var(--glass-shadow));
+  .workspace-bar {
+    background-color: hsl(var(--background) / 0.94);
+    backdrop-filter: blur(12px);
   }
 
-  .glass::before {
-    content: "";
+  .brand-mark {
+    background: var(--signature-accent);
+    color: var(--signature-ink);
+  }
+
+  .signature-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #f3f8ef;
+    background: linear-gradient(120deg, #142d24 18%, #1a3d2c 74%, #28543a);
+  }
+
+  .signature-panel::before,
+  .signature-panel::after {
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(var(--glass-sheen)), transparent);
+    z-index: -1;
+    content: "";
     pointer-events: none;
+  }
+
+  .signature-panel::before {
+    inset: 0;
+    background: radial-gradient(ellipse at 90% 60%, rgb(176 226 111 / 0.17), transparent 62%);
+  }
+
+  .signature-panel::after {
+    inset: 0;
+    background:
+      repeating-radial-gradient(circle at 88% 86%, transparent 0 17px, rgb(224 246 186 / 0.23) 18px, transparent 19px 25px),
+      radial-gradient(circle, rgb(236 255 218 / 0.36) 0.65px, transparent 0.95px) 0 0 / 7px 7px;
+    mask-image: linear-gradient(106deg, transparent 28%, rgb(0 0 0 / 0.23) 56%, black 100%);
+  }
+
+  .balance-panel {
+    box-shadow: 0 13px 30px -20px rgb(6 37 23 / 0.65);
+  }
+
+  .balance-panel::after {
+    mask-image: linear-gradient(105deg, transparent 40%, rgb(0 0 0 / 0.25) 65%, black 100%);
+  }
+
+  .signature-content {
+    position: relative;
+  }
+
+  .login-panel::after {
+    background:
+      repeating-radial-gradient(circle at 74% 105%, transparent 0 24px, rgb(224 246 186 / 0.24) 25px, transparent 26px 35px),
+      radial-gradient(circle, rgb(236 255 218 / 0.3) 0.7px, transparent 1px) 0 0 / 8px 8px;
+    mask-image: linear-gradient(154deg, transparent 24%, rgb(0 0 0 / 0.15) 50%, black 100%);
+  }
+
+  .glass,
+  .glass-row,
+  .glass-row-soft {
+    position: relative;
+    border: 1px solid rgb(var(--glass-border));
+  }
+
+  .glass {
+    background-color: rgb(var(--glass-fill));
   }
 
   .glass-strong {
     background-color: rgb(var(--glass-fill-strong));
     border-color: rgb(var(--glass-border-strong));
-    backdrop-filter: blur(32px) saturate(190%);
-    -webkit-backdrop-filter: blur(32px) saturate(190%);
   }
 
-  .glass-soft {
-    background-color: rgb(var(--glass-fill-soft));
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    box-shadow: none;
-  }
-
-  /* Painel sem o filete — para linhas de lista, onde o brilho vira ruído. */
-  .glass-flat::before {
-    display: none;
-  }
-
-  /*
-   * Linha de lista: mesma leitura visual do vidro, sem `backdrop-filter`.
-   * Listas de transações/pagamentos podem ter dezenas de itens simultâneos;
-   * cada `backdrop-filter` é uma camada que a GPU precisa recompor a cada
-   * frame de rolagem, e o custo cresce com a quantidade de itens na tela.
-   * Aqui o fundo é opaco o bastante para não precisar desfocar o que está
-   * atrás, então o efeito continua parecendo vidro sem o custo do blur.
-   */
-  .glass-row {
-    position: relative;
-    background-color: rgb(var(--glass-row-fill));
-    border: 1px solid rgb(var(--glass-border));
-    box-shadow: 0 8px 32px -12px rgb(var(--glass-shadow));
-  }
-
-  /* Variante clara de `.glass-row`, para linhas dentro de um cartão já translúcido. */
+  .glass-soft,
   .glass-row-soft {
-    position: relative;
     background-color: rgb(var(--glass-fill-soft));
-    border: 1px solid rgb(var(--glass-border));
   }
 
-  /* Realce ao passar o mouse em itens clicáveis de vidro. */
-  .glass-hover {
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      transform 160ms ease;
+  .glass-row {
+    background-color: rgb(var(--glass-row-fill));
   }
 
-  .glass-hover:hover {
-    background-color: rgb(var(--glass-fill-strong));
-    border-color: rgb(var(--glass-border-strong));
+  .app-button {
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
   }
 
-  /* Especificidade maior que `.glass-hover:hover` para vencer a cascata. */
-  .glass-row.glass-hover:hover {
-    background-color: rgb(var(--glass-row-fill-hover));
-    border-color: rgb(var(--glass-border-strong));
+  @media (prefers-reduced-motion: no-preference) {
+    .app-button:active {
+      transform: scale(0.975);
+    }
   }
 
-  /* Filete colorido no topo de um cartão (cor do cartão de crédito). */
+  @media (hover: hover) and (pointer: fine) {
+    .glass-hover:hover {
+      background-color: rgb(var(--glass-fill-strong));
+      border-color: rgb(var(--glass-border-strong));
+    }
+
+    .glass-row.glass-hover:hover {
+      background-color: rgb(var(--glass-row-fill-hover));
+    }
+  }
+
+  .overlay-motion[data-state="open"] {
+    animation: overlay-enter 170ms var(--ease-out);
+  }
+
+  .overlay-motion[data-state="closed"] {
+    animation: overlay-exit 115ms ease;
+  }
+
+  @keyframes overlay-enter {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes overlay-exit {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.98); }
+  }
+
   .glass-accent::after {
     content: "";
     position: absolute;
-    inset: 0 0 auto 0;
+    inset: 0 0 auto;
     height: 3px;
     background-color: var(--accent-color, hsl(var(--primary)));
-    border-radius: inherit;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
     pointer-events: none;
   }
 }
 
 @layer utilities {
-  /* Faixa de rolagem horizontal sem barra visível (filtros, abas). */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
   .no-scrollbar {
-    -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
@@ -295,15 +251,9 @@
     display: none;
   }
 
-  /*
-   * Itens de listas longas (transações, pagamentos): pula layout/pintura de
-   * linhas fora da tela até elas chegarem perto do viewport. O tamanho em
-   * `contain-intrinsic-size` é só uma estimativa para a barra de rolagem —
-   * o navegador usa a altura real assim que o item é medido.
-   */
   .list-row-cv {
     content-visibility: auto;
-    contain-intrinsic-size: 0 160px;
+    contain-intrinsic-size: auto 136px;
   }
 }
 

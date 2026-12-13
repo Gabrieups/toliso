@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons"
 import * as Haptics from "expo-haptics"
-import { LinearGradient } from "expo-linear-gradient"
 import React, { useEffect, useRef, useState } from "react"
-import { Animated, Pressable, StyleSheet, View } from "react-native"
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Glass } from "./Glass"
 import { Text } from "./Text"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { useTheme } from "@/theme/ThemeProvider"
-import { radius, spacing } from "@/theme/tokens"
+import { radius, signature, spacing } from "@/theme/tokens"
 
 export interface FabAction {
   label: string
@@ -26,22 +26,36 @@ export function ActionFab({ actions }: { actions: FabAction[] }) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
   const [isOpen, setOpen] = useState(false)
+  const [isMenuVisible, setMenuVisible] = useState(false)
+  const reduceMotion = useReducedMotion()
   const progress = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
-    Animated.spring(progress, {
+    if (reduceMotion) {
+      progress.setValue(isOpen ? 1 : 0)
+      if (!isOpen) setMenuVisible(false)
+      return
+    }
+
+    const animation = Animated.timing(progress, {
       toValue: isOpen ? 1 : 0,
+      duration: isOpen ? 185 : 135,
+      easing: Easing.bezier(0.23, 1, 0.32, 1),
       useNativeDriver: true,
-      friction: 8,
-      tension: 90,
-    }).start()
-  }, [isOpen, progress])
+      isInteraction: false,
+    })
+    animation.start(({ finished }) => {
+      if (finished && !isOpen) setMenuVisible(false)
+    })
+    return () => animation.stop()
+  }, [isOpen, progress, reduceMotion])
 
   const rotate = progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] })
 
   const toggle = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined)
-    setOpen((value) => !value)
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined)
+    if (!isOpen) setMenuVisible(true)
+    setOpen(!isOpen)
   }
 
   return (
@@ -55,14 +69,17 @@ export function ActionFab({ actions }: { actions: FabAction[] }) {
       ) : null}
 
       <View style={[styles.container, { bottom: insets.bottom + 88 }]} pointerEvents="box-none">
-        {isOpen ? (
+        {isMenuVisible ? (
           <Animated.View
+            pointerEvents={isOpen ? "auto" : "none"}
+            accessibilityElementsHidden={!isOpen}
+            importantForAccessibility={isOpen ? "auto" : "no-hide-descendants"}
             style={[
               styles.actions,
               {
                 opacity: progress,
                 transform: [
-                  { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
+                  { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
                 ],
               },
             ]}
@@ -94,16 +111,10 @@ export function ActionFab({ actions }: { actions: FabAction[] }) {
           accessibilityRole="button"
           accessibilityLabel={isOpen ? "Fechar ações" : "Adicionar lançamento"}
           accessibilityState={{ expanded: isOpen }}
-          style={({ pressed }) => [styles.fab, { transform: [{ scale: pressed ? 0.94 : 1 }] }]}
+          style={({ pressed }) => [styles.fab, { opacity: pressed ? 0.83 : 1 }]}
         >
-          <LinearGradient
-            colors={[theme.accent.primary, theme.accent.secondary]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <Ionicons name="add" size={28} color="#FFFFFF" />
+            <Ionicons name="add" size={28} color={signature.ink} />
           </Animated.View>
         </Pressable>
       </View>
@@ -132,7 +143,8 @@ const styles = StyleSheet.create({
   fab: {
     width: 58,
     height: 58,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
+    backgroundColor: signature.accent,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",

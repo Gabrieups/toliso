@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons"
-import { BlurView } from "expo-blur"
 import React, { useEffect, useRef } from "react"
 import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { KeyboardAvoidingView } from "react-native"
@@ -7,9 +6,9 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Glass } from "./Glass"
 import { Text } from "./Text"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { useTheme } from "@/theme/ThemeProvider"
 import { radius, spacing } from "@/theme/tokens"
-import { IS_EXPO_GO } from "@/utils/expoGo"
 
 export interface SheetProps {
   visible: boolean
@@ -42,6 +41,7 @@ export function Sheet({
 }: SheetProps) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const reduceMotion = useReducedMotion()
 
   const translateY = useRef(new Animated.Value(0)).current
 
@@ -50,14 +50,20 @@ export function Sheet({
   }, [visible, translateY])
 
   const dragToClose = Gesture.Pan()
+    .activeOffsetY(6)
     .onUpdate((event) => {
-      if (event.translationY > 0) translateY.setValue(event.translationY)
+      translateY.setValue(Math.max(0, event.translationY))
     })
-    .onEnd((event) => {
-      if (event.translationY > 120 || event.velocityY > 800) {
+    .onFinalize((event, success) => {
+      if (success && (event.translationY > 120 || (event.translationY > 12 && event.velocityY > 800))) {
         onClose()
+        return
       }
-      Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start()
+      if (reduceMotion) {
+        translateY.setValue(0)
+      } else {
+        Animated.spring(translateY, { toValue: 0, useNativeDriver: true, overshootClamping: true }).start()
+      }
     })
 
   const body = scrollable ? (
@@ -74,17 +80,9 @@ export function Sheet({
   )
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType={reduceMotion ? "none" : "slide"} onRequestClose={onClose} statusBarTranslucent>
       <GestureHandlerRootView style={styles.root}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fechar">
-          {IS_EXPO_GO ? null : (
-            <BlurView
-              intensity={theme.blur.modal}
-              tint={theme.blurTint}
-              experimentalBlurMethod="dimezisBlurView"
-              style={StyleSheet.absoluteFill}
-            />
-          )}
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
         </Pressable>
 

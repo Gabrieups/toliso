@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { AlertProvider } from "@/components/AlertProvider"
 import { CoinsSplash } from "@/components/CoinsSplash"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { ScreenBackground } from "@/components/Screen"
 import { AuthProvider, useAuth } from "@/state/auth"
 import { DataProvider } from "@/state/data"
@@ -46,6 +47,7 @@ function RootNavigator() {
   const theme = useTheme()
   const { isReady: isThemeReady } = useThemeControls()
   const { isRestoring } = useAuth()
+  const reduceMotion = useReducedMotion()
 
   const isReady = isThemeReady && !isRestoring
 
@@ -54,7 +56,7 @@ function RootNavigator() {
   }, [])
 
   if (!isReady) {
-    return <CoinsSplash />
+    return <CoinsSplash reduceMotion={reduceMotion} />
   }
 
   return (
@@ -63,15 +65,15 @@ function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
-          animation: "fade",
+          animation: reduceMotion ? "none" : "fade",
           contentStyle: { backgroundColor: "transparent" },
         }}
       >
         <Stack.Screen name="index" />
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="admin/users" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="admin/cards" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="admin/users" options={{ animation: reduceMotion ? "none" : "slide_from_right" }} />
+        <Stack.Screen name="admin/cards" options={{ animation: reduceMotion ? "none" : "slide_from_right" }} />
       </Stack>
     </ScreenBackground>
   )

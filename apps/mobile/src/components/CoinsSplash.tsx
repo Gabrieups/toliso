@@ -79,12 +79,12 @@ function Coin({ config }: { config: CoinConfig }) {
   )
 }
 
-export function CoinsSplash() {
+export function CoinsSplash({ reduceMotion }: { reduceMotion: boolean }) {
   const coins = useCoinConfigs()
 
   return (
     <View style={styles.root}>
-      {coins.map((config, index) => (
+      {reduceMotion ? null : coins.map((config, index) => (
         <Coin key={index} config={config} />
       ))}
       <Image source={require("../../assets/logo-mark.png")} style={styles.logo} resizeMode="contain" />

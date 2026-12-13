@@ -220,15 +220,7 @@ export function AdminCards() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-custom-text-primary dark:text-custom-text-primary-dark">
-            Gerenciar Cartões
-          </h1>
-          <p className="text-custom-text-secondary dark:text-custom-text-secondary-dark">
-            Administre os cartões de crédito do sistema
-          </p>
-        </div>
+      <div className="flex justify-end">
         <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogTrigger asChild>
             <Button disabled={isLoading}>
