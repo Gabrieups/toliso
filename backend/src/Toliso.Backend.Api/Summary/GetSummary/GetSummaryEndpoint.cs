@@ -56,10 +56,11 @@ public static class GetSummaryEndpoint
             p.CardId,
             p.Kind,
             p.PurchaseDate,
+            p.Period,
             p.Shares.Select(s => new PurchaseShareItem(s.UserId, s.ShareAmount, s.IsPrimary)).ToList(),
-            p.Occurrences.OrderBy(o => o.OccurrenceNumber).Select(o => new PurchaseOccurrenceItem(o.OccurrenceNumber, o.DueDate, o.Amount)).ToList()));
+            p.Occurrences.OrderBy(o => o.OccurrenceNumber).Select(o => new PurchaseOccurrenceItem(o.OccurrenceNumber, o.DueDate, o.Amount, o.Period)).ToList()));
 
-        var entryItems = entries.Select(e => new EntryResponse(e.Id, e.UserId, e.Title, e.Amount, e.EntryDate));
+        var entryItems = entries.Select(e => new EntryResponse(e.Id, e.UserId, e.Title, e.Amount, e.EntryDate, e.Period));
 
         return Results.Ok(new SummaryResponse(
             UserSummary.From(user),

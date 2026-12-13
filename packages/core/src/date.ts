@@ -51,6 +51,14 @@ export function todayISODate(): string {
   return toISODate(new Date())
 }
 
+/** Avança meses preservando o dia quando ele existe no mês de destino. */
+export function addCalendarMonths(date: Date, months: number): Date {
+  const result = new Date(date)
+  result.setMonth(result.getMonth() + months + 1, 0)
+  result.setDate(Math.min(date.getDate(), result.getDate()))
+  return result
+}
+
 /**
  * Converte a data escolhida no seletor para o instante que será gravado.
  *

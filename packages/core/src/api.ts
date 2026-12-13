@@ -33,6 +33,7 @@ export const AUTH_HEADER = "authorization"
 
 /** Payload aceito por `POST /api/v1/transactions`. */
 export interface CreateTransactionPayload {
+  period: string
   title: string
   description?: string
   amount: number
@@ -59,6 +60,7 @@ export interface UpdateTransactionPayload {
 
 /** Payload aceito por `POST /api/v1/entries`. */
 export interface CreateEntryPayload {
+  period: string
   title: string
   description?: string
   amount: number

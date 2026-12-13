@@ -8,9 +8,9 @@ using Toliso.Backend.Api.Shared.Validation;
 
 namespace Toliso.Backend.Api.Entries.CreateEntry;
 
-public record CreateEntryRequest(string Title, string? Description, decimal Amount, Guid? TargetUserId);
+public record CreateEntryRequest(string Title, string? Description, decimal Amount, Guid? TargetUserId, string? Period = null);
 
-public record EntryResponse(Guid Id, Guid UserId, string Title, decimal Amount, DateOnly EntryDate);
+public record EntryResponse(Guid Id, Guid UserId, string Title, decimal Amount, DateOnly EntryDate, string? Period);
 
 public static class CreateEntryEndpoint
 {
@@ -45,6 +45,7 @@ public static class CreateEntryEndpoint
             Title = request.Title,
             Description = request.Description,
             Amount = request.Amount,
+            Period = request.Period,
             EntryDate = DateOnly.FromDateTime(now.UtcDateTime),
             CreatedAt = now,
             UpdatedAt = now,
@@ -58,6 +59,6 @@ public static class CreateEntryEndpoint
             await pushSender.SendAsync([ownerId], "Pagamento registrado", $"\"{entry.Title}\" ({entry.Amount:C}) foi registrado para você.");
         }
 
-        return Results.Created($"/v1/entries/{entry.Id}", new EntryResponse(entry.Id, entry.UserId, entry.Title, entry.Amount, entry.EntryDate));
+        return Results.Created($"/v1/entries/{entry.Id}", new EntryResponse(entry.Id, entry.UserId, entry.Title, entry.Amount, entry.EntryDate, entry.Period));
     }
 }

@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as SecureStore from "expo-secure-store"
 import { setAuthToken } from "@/api/client"
 import { dataApi } from "@/api/endpoints"
-import { getCurrentPeriod, getPeriodDisplay, isInPeriod, sumAmount } from "@toliso/core"
+import { getCurrentPeriod, getPeriodDisplay, sumAmount } from "@toliso/core"
 import type { Entry, Transaction } from "@toliso/core"
 
 /**
@@ -31,8 +31,8 @@ export function computeSpendingSummary(
 ): SpendingSummary {
   const period = getCurrentPeriod()
 
-  const myTransactions = transactions.filter((t) => t.userEmail === userEmail && isInPeriod(t.date, period))
-  const myEntries = entries.filter((e) => e.userEmail === userEmail && isInPeriod(e.date, period))
+  const myTransactions = transactions.filter((t) => t.userEmail === userEmail && t.period === period)
+  const myEntries = entries.filter((e) => e.userEmail === userEmail && e.period === period)
 
   const totalExpenses = sumAmount(myTransactions)
   const totalPayments = sumAmount(myEntries)

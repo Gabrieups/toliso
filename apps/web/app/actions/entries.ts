@@ -29,6 +29,7 @@ export async function createEntryAction(formData: FormData, targetUserId?: strin
 
   try {
     const entry = await createEntry(currentUser, {
+      period: String(formData.get("period") ?? ""),
       title: (formData.get("title") as string) || "",
       description: (formData.get("description") as string) || "",
       amount: parseAmount((formData.get("amount") as string) || ""),

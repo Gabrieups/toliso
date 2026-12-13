@@ -23,9 +23,10 @@ public record CreatePurchaseRequest(
     List<Guid>? SharedUserIds = null,
     List<CustomShareInput>? CustomShares = null,
     Guid? TargetUserId = null,
-    DateOnly? Date = null);
+    DateOnly? Date = null,
+    string? Period = null);
 
-public record PurchaseResponse(Guid Id, string Title, decimal TotalAmount, Guid CardId, PurchaseKind Kind, DateOnly PurchaseDate);
+public record PurchaseResponse(Guid Id, string Title, decimal TotalAmount, Guid CardId, PurchaseKind Kind, DateOnly PurchaseDate, string? Period);
 
 public static class CreatePurchaseEndpoint
 {
@@ -70,6 +71,7 @@ public static class CreatePurchaseEndpoint
             Title = request.Title,
             Description = request.Description,
             TotalAmount = request.Amount,
+            Period = request.Period,
             PurchaseDate = request.Date ?? DateOnly.FromDateTime(DateTime.UtcNow),
             DivisionType = request.DivisionType,
             Kind = kind,
@@ -99,7 +101,7 @@ public static class CreatePurchaseEndpoint
 
         return Results.Created(
             $"/v1/purchases/{purchase.Id}",
-            new PurchaseResponse(purchase.Id, purchase.Title, purchase.TotalAmount, purchase.CardId, purchase.Kind, purchase.PurchaseDate));
+            new PurchaseResponse(purchase.Id, purchase.Title, purchase.TotalAmount, purchase.CardId, purchase.Kind, purchase.PurchaseDate, purchase.Period));
     }
 
     private static Task NotifySharesAsync(

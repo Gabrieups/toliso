@@ -10,6 +10,7 @@ import { radius, spacing } from "@/theme/tokens"
 import { MONTH_NAMES_SHORT, getCurrentPeriod, getYearFromPeriod } from "@toliso/core"
 
 export interface PeriodNavigatorProps {
+  allowAnyYear?: boolean
   selected: string
   periods: string[]
   display: string
@@ -26,6 +27,7 @@ export interface PeriodNavigatorProps {
  * o usuário enxerga o histórico inteiro em vez de adivinhar o que existe.
  */
 export function PeriodNavigator({
+  allowAnyYear = false,
   selected,
   periods,
   display,
@@ -39,9 +41,9 @@ export function PeriodNavigator({
   const [isPickerOpen, setPickerOpen] = useState(false)
   const [displayYear, setDisplayYear] = useState(() => getYearFromPeriod(selected))
 
-  const years = Array.from(new Set([...periods.map(getYearFromPeriod), getYearFromPeriod(getCurrentPeriod())])).sort()
-  const minYear = years[0] ?? displayYear
-  const maxYear = years[years.length - 1] ?? displayYear
+  const years = Array.from(new Set([...periods.map(getYearFromPeriod), getYearFromPeriod(selected), getYearFromPeriod(getCurrentPeriod())])).sort()
+  const minYear = allowAnyYear ? 1 : (years[0] ?? displayYear)
+  const maxYear = allowAnyYear ? 9999 : (years[years.length - 1] ?? displayYear)
 
   const openPicker = () => {
     setDisplayYear(getYearFromPeriod(selected))
@@ -49,7 +51,7 @@ export function PeriodNavigator({
   }
 
   const handleMonthPress = (monthIndex: number) => {
-    const period = `${displayYear}-${(monthIndex + 1).toString().padStart(2, "0")}`
+    const period = `${String(displayYear).padStart(4, "0")}-${(monthIndex + 1).toString().padStart(2, "0")}`
     Haptics.selectionAsync().catch(() => undefined)
     onSelect(period)
     setPickerOpen(false)
@@ -74,7 +76,6 @@ export function PeriodNavigator({
         visible={isPickerOpen}
         onClose={() => setPickerOpen(false)}
         title="Escolher período"
-        subtitle="Ciclos de fatura do dia 16 ao dia 15"
         scrollable={false}
       >
         <View style={styles.yearRow}>
@@ -95,7 +96,7 @@ export function PeriodNavigator({
 
         <View style={styles.monthGrid}>
           {MONTH_NAMES_SHORT.map((month, monthIndex) => {
-            const period = `${displayYear}-${(monthIndex + 1).toString().padStart(2, "0")}`
+            const period = `${String(displayYear).padStart(4, "0")}-${(monthIndex + 1).toString().padStart(2, "0")}`
             const isSelected = period === selected
             const hasData = periods.includes(period)
             const isCurrent = period === getCurrentPeriod()
@@ -116,7 +117,7 @@ export function PeriodNavigator({
               >
                 <Text
                   variant="caption"
-                  tone={isSelected ? "inverse" : hasData ? "primary" : "muted"}
+                  tone={isSelected ? "inverse" : hasData || allowAnyYear ? "primary" : "muted"}
                 >
                   {month}
                 </Text>

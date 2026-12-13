@@ -41,7 +41,7 @@ public static class SendExpenseReportEndpoint
 
             foreach (var occurrence in purchase.Occurrences)
             {
-                if (PeriodCalculator.GetInvoicePeriod(occurrence.DueDate) != targetPeriod)
+                if (occurrence.Period != targetPeriod)
                 {
                     continue;
                 }
@@ -54,7 +54,7 @@ public static class SendExpenseReportEndpoint
         var totalPayments = await db.Entries
             .Where(e => e.UserId == request.UserId)
             .ToListAsync();
-        var periodPayments = totalPayments.Where(e => PeriodCalculator.GetInvoicePeriod(e.EntryDate) == targetPeriod).Sum(e => e.Amount);
+        var periodPayments = totalPayments.Where(e => e.Period == targetPeriod).Sum(e => e.Amount);
 
         var body = BuildHtml(user.Name, periodDisplay, totalExpenses, periodPayments, occurrenceCount);
         await emailSender.SendAsync(user.Email, $"Relatório de Gastos - {periodDisplay}", body);

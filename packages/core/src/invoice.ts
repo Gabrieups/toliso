@@ -6,7 +6,7 @@
  * clientes veem exatamente os mesmos numeros.
  */
 
-import { getInvoicePeriod, type PeriodOptions } from "./period"
+import { isValidPeriod, getPeriodDisplay, type PeriodOptions } from "./period"
 import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "./types"
 
 /**
@@ -16,93 +16,63 @@ import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "./ty
  * dividida, uma por parcela, uma por mes quando recorrente). Para a fatura
  * queremos o valor cheio da compra, uma vez so.
  */
+function sharedTitle(transaction: Transaction): string {
+  return transaction.title.replace(/ - (?:Compartilhado(?=\s|$)|Parte .+?(?=\s+\([^()]*\)\s*$|$))/, "")
+}
+
+function occurrenceKey(transaction: Transaction): string {
+  const group = transaction.sharedGroup ?? transaction.recurringGroup ?? transaction.installmentGroup
+
+  // Despesas compartilhadas anteriores a sharedGroup foram gravadas em lote.
+  const identity = group ? ["group", group] : transaction.isShared
+    ? ["legacy-shared", transaction.cardId, sharedTitle(transaction), transaction.date, transaction.createdAt]
+    : ["transaction", transaction.id]
+
+  return JSON.stringify([identity, transaction.period, transaction.recurringMonth, transaction.currentInstallment])
+}
+
+function fullOccurrence(transaction: Transaction): Transaction {
+  return {
+    ...transaction,
+    title: sharedTitle(transaction),
+    amount: transaction.originalAmount == null
+      ? transaction.amount
+      : transaction.originalAmount / (transaction.totalInstallments ?? 1),
+  }
+}
+
 export function dedupeCardTransactions(cardTransactions: Transaction[]): Transaction[] {
   const grouped = new Map<string, Transaction>()
-
   for (const transaction of cardTransactions) {
-    if (transaction.recurringGroup && transaction.isInstallment) {
-      const key = `recurring-${transaction.recurringGroup}-${transaction.currentInstallment || 1}`
-      if (!grouped.has(key)) {
-        grouped.set(key, {
-          ...transaction,
-          amount: transaction.originalAmount || transaction.amount,
-          title: transaction.title.replace(/ - .+$/, ""),
-        })
-      }
-    } else if (transaction.isShared && transaction.installmentGroup) {
-      const key = `shared-inst-${transaction.installmentGroup}-${transaction.currentInstallment || 1}`
-      if (!grouped.has(key)) {
-        const installmentValue = transaction.originalAmount
-          ? transaction.originalAmount / (transaction.totalInstallments || 1)
-          : transaction.amount
-
-        grouped.set(key, {
-          ...transaction,
-          amount: installmentValue,
-          title: transaction.title.replace(/ - (Compartilhado|Parte .+)/, ""),
-        })
-      }
-    } else if (transaction.isShared && !transaction.installmentGroup) {
-      const baseTitle = transaction.title.replace(/ - (Compartilhado|Parte .+)/, "")
-      const key = `shared-${baseTitle}-${transaction.date}`
-      if (!grouped.has(key)) {
-        grouped.set(key, {
-          ...transaction,
-          amount: transaction.originalAmount || transaction.amount,
-          title: baseTitle,
-        })
-      }
-    } else if (transaction.installmentGroup && !transaction.isShared) {
-      const key = `inst-${transaction.installmentGroup}-${transaction.currentInstallment || 1}`
-      if (!grouped.has(key)) grouped.set(key, transaction)
-    } else if (transaction.recurringGroup && !transaction.isInstallment) {
-      const key = `recurring-${transaction.recurringGroup}`
-      if (!grouped.has(key)) grouped.set(key, transaction)
-    } else {
-      grouped.set(transaction.id, transaction)
+    const key = occurrenceKey(transaction)
+    if (!grouped.has(key)) {
+      grouped.set(key, transaction.isShared ? fullOccurrence(transaction) : transaction)
     }
   }
 
   return Array.from(grouped.values())
 }
 
-/**
- * Agrupa despesas divididas para exibicao em listas (dashboard/historico):
- * cada compra compartilhada aparece uma unica vez, com o valor total.
- */
+/** Agrupa as partes da mesma ocorrência nas listas de despesas. */
 export function groupSharedTransactions(transactions: Transaction[]): Transaction[] {
-  const grouped: Record<string, Transaction> = {}
+  const grouped = new Map<string, Transaction>()
   const individual: Transaction[] = []
 
   for (const transaction of transactions) {
-    if (transaction.isShared && transaction.installmentGroup) {
-      const key = `${transaction.installmentGroup}-${transaction.currentInstallment || 1}`
-      if (!grouped[key]) {
-        grouped[key] = {
-          ...transaction,
-          title: transaction.title.replace(/ - Parte .*$/, "").replace(/ - Compartilhado$/, ""),
-          amount: transaction.originalAmount || transaction.amount,
-          description: `Despesa compartilhada entre ${transaction.sharedUserNames?.join(", ") ?? ""}`,
-        }
-      }
-    } else if (transaction.isShared) {
-      const dateKey = new Date(transaction.date).toISOString().split("T")[0]
-      const baseTitle = transaction.title.replace(/ - Parte .*$/, "").replace(/ - Compartilhado$/, "")
-      const key = `${baseTitle}-${dateKey}`
-      if (!grouped[key]) {
-        grouped[key] = {
-          ...transaction,
-          title: baseTitle,
-          amount: transaction.originalAmount || transaction.amount,
-          description: `Despesa compartilhada entre ${transaction.sharedUserNames?.join(", ") ?? ""}`,
-        }
-      }
-    } else {
+    if (!transaction.isShared) {
       individual.push(transaction)
+      continue
+    }
+    const key = occurrenceKey(transaction)
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        ...fullOccurrence(transaction),
+        description: `Despesa compartilhada entre ${transaction.sharedUserNames?.join(", ") ?? ""}`,
+      })
     }
   }
 
-  return [...Object.values(grouped), ...individual]
+  return [...grouped.values(), ...individual]
 }
 
 /** Soma o campo `amount` de uma colecao de lancamentos. */
@@ -133,10 +103,10 @@ export function buildInvoices(
     const transactionsByPeriod = new Map<string, { transactions: Transaction[]; periodDisplay: string }>()
 
     for (const transaction of finalTransactions) {
-      const { period, periodDisplay } = getInvoicePeriod(new Date(transaction.date), {
-        ...periodOptions,
-        closingDate: card.closingDate,
-      })
+      const options = { ...periodOptions, closingDate: card.closingDate }
+      const { period } = transaction
+      if (!isValidPeriod(period)) continue
+      const periodDisplay = getPeriodDisplay(period, options)
       if (!transactionsByPeriod.has(period)) {
         transactionsByPeriod.set(period, { transactions: [], periodDisplay })
       }
@@ -146,13 +116,7 @@ export function buildInvoices(
     for (const [period, { transactions: periodTransactions, periodDisplay }] of transactionsByPeriod) {
       const totalExpenses = sumAmount(periodTransactions)
 
-      const periodEntries = entries.filter((entry) => {
-        const { period: entryPeriod } = getInvoicePeriod(new Date(entry.date), {
-          ...periodOptions,
-          closingDate: card.closingDate,
-        })
-        return entryPeriod === period
-      })
+      const periodEntries = entries.filter((entry) => entry.period === period)
       const paymentsApplied = sumAmount(periodEntries)
 
       invoices.push({
@@ -175,7 +139,9 @@ export function buildInvoices(
   const entriesByPeriod = new Map<string, { entries: Entry[]; periodDisplay: string }>()
 
   for (const entry of entries) {
-    const { period, periodDisplay } = getInvoicePeriod(new Date(entry.date), periodOptions)
+    const { period } = entry
+    if (!isValidPeriod(period)) continue
+    const periodDisplay = getPeriodDisplay(period, periodOptions)
     if (!entriesByPeriod.has(period)) {
       entriesByPeriod.set(period, { entries: [], periodDisplay })
     }

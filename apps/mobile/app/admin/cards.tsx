@@ -264,7 +264,7 @@ export default function AdminCardsScreen() {
         visible={isFormOpen}
         onClose={() => !isSaving && setFormOpen(false)}
         title={editing ? "Editar cartão" : "Novo cartão"}
-        subtitle="O ciclo da fatura usa o dia de fechamento"
+        subtitle="Configure as datas de fechamento e vencimento"
         footer={
           <>
             <Button

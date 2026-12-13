@@ -111,6 +111,11 @@ namespace Toliso.Backend.Api.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("entry_date");
 
+                    b.Property<string>("Period")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("period");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text")
@@ -167,6 +172,11 @@ namespace Toliso.Backend.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("kind");
+
+                    b.Property<string>("Period")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("period");
 
                     b.Property<DateOnly>("PurchaseDate")
                         .HasColumnType("date")
@@ -240,6 +250,11 @@ namespace Toliso.Backend.Api.Data.Migrations
                     b.Property<int>("OccurrenceNumber")
                         .HasColumnType("integer")
                         .HasColumnName("occurrence_number");
+
+                    b.Property<string>("Period")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("period");
 
                     b.Property<Guid>("PurchaseId")
                         .HasColumnType("uuid")

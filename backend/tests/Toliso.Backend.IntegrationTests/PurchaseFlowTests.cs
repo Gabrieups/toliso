@@ -6,6 +6,7 @@ using Toliso.Backend.Api.Cards.CreateCard;
 using Toliso.Backend.Api.Data;
 using Toliso.Backend.Api.Data.Entities;
 using Toliso.Backend.Api.Invoices.GetInvoices;
+using Toliso.Backend.Api.Entries.CreateEntry;
 using Toliso.Backend.Api.Purchases.CreatePurchase;
 using Toliso.Backend.IntegrationTests.Fixtures;
 
@@ -50,13 +51,24 @@ public class PurchaseFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
                 SharedUserIds: [partnerId],
                 CustomShares: null,
                 TargetUserId: null,
-                Date: new DateOnly(2025, 1, 10)));
+                Date: new DateOnly(2025, 1, 10),
+                Period: "2025-12"));;
 
         if (!purchaseResponse.IsSuccessStatusCode)
         {
             var body = await purchaseResponse.Content.ReadAsStringAsync();
             throw new Exception($"Falha ao criar compra ({purchaseResponse.StatusCode}): {body}");
         }
+
+        var entryResponse = await client.PostAsJsonAsync(
+            "/v1/entries", new CreateEntryRequest("Pagamento retroativo", null, 25m, null, "2025-12"));
+        entryResponse.EnsureSuccessStatusCode();
+        var entry = await entryResponse.Content.ReadFromJsonAsync<EntryResponse>();
+        entry!.Period.Should().Be("2025-12");
+
+        var invalidEntry = await client.PostAsJsonAsync(
+            "/v1/entries", new CreateEntryRequest("Pagamento inválido", null, 25m, null));
+        invalidEntry.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
 
         var invoicesResponse = await client.GetAsync("/v1/invoices");
         if (!invoicesResponse.IsSuccessStatusCode)
@@ -71,6 +83,9 @@ public class PurchaseFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         // listagem de admin reflete a soma de todos os shares, igual a fatura real do cartao.
         invoices!.Invoices.Should().Contain(i => i.CardId == card.Id && i.TotalExpenses == 100m);
         invoices.Invoices.Sum(i => i.TotalExpenses).Should().Be(300m);
+        invoices.Invoices.Select(i => i.Period).Should().BeEquivalentTo(["2025-12", "2026-01", "2026-02"]);
+        invoices.Invoices.Single(i => i.Period == "2025-12").Balance.Should().Be(75m);
+        invoices.PaymentBlocks.Should().ContainSingle(p => p.Period == "2025-12" && p.TotalEntries == 25m);
     }
 
     private async Task<(Guid AdminId, Guid PartnerId)> SeedUsersAsync()

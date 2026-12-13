@@ -32,6 +32,10 @@ public static class InvoiceCalculator
         bool isAdmin)
     {
         var invoices = new List<InvoiceView>();
+        var paymentsByPeriod = visibleEntries
+            .Where(e => PeriodCalculator.IsValidPeriod(e.Period))
+            .GroupBy(e => e.Period!)
+            .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
 
         foreach (var card in activeCards)
         {
@@ -43,14 +47,10 @@ public static class InvoiceCalculator
                 var ratio = isAdmin ? 1m : RatioForUser(purchase, userId);
                 foreach (var occurrence in purchase.Occurrences)
                 {
-                    var period = PeriodCalculator.GetInvoicePeriod(occurrence.DueDate, card.ClosingDay);
+                    if (occurrence.Period is not { } period || !PeriodCalculator.IsValidPeriod(period)) continue;
                     expensesByPeriod[period] = expensesByPeriod.GetValueOrDefault(period) + (occurrence.Amount * ratio);
                 }
             }
-
-            var paymentsByPeriod = visibleEntries
-                .GroupBy(e => PeriodCalculator.GetInvoicePeriod(e.EntryDate, card.ClosingDay))
-                .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
 
             foreach (var (period, totalExpenses) in expensesByPeriod)
             {
@@ -68,9 +68,8 @@ public static class InvoiceCalculator
             }
         }
 
-        var paymentBlocks = visibleEntries
-            .GroupBy(e => PeriodCalculator.GetInvoicePeriod(e.EntryDate))
-            .Select(g => new PaymentBlockView(g.Key, PeriodCalculator.GetPeriodDisplay(g.Key), g.Sum(e => e.Amount)))
+        var paymentBlocks = paymentsByPeriod
+            .Select(payment => new PaymentBlockView(payment.Key, PeriodCalculator.GetPeriodDisplay(payment.Key), payment.Value))
             .OrderByDescending(b => b.Period)
             .ToList();
 

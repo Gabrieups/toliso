@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CalendarDays, CreditCard, Hash, Pencil, Repeat, Trash2, User, Users } from "lucide-react"
 import { CardBrandIcon } from "@/components/card-brand-icon"
-import type { Transaction } from "@/types/transaction"
+import type { Transaction } from "@toliso/core"
 import { formatCurrency, formatDateTime } from "@toliso/core"
 import {
   AlertDialog,

@@ -24,6 +24,7 @@ public class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
         builder.Property(p => p.Title).HasColumnName("title").IsRequired();
         builder.Property(p => p.Description).HasColumnName("description");
         builder.Property(p => p.TotalAmount).HasColumnName("total_amount").HasPrecision(12, 2).IsRequired();
+        builder.Property(p => p.Period).HasColumnName("period").HasMaxLength(7);
         builder.Property(p => p.PurchaseDate).HasColumnName("purchase_date").IsRequired();
         builder.Property(p => p.DivisionType).HasColumnName("division_type").HasConversion<string>().IsRequired();
         builder.Property(p => p.Kind).HasColumnName("kind").HasConversion<string>().IsRequired();

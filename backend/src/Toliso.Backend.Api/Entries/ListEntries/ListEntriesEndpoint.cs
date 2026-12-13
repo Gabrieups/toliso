@@ -26,6 +26,6 @@ public static class ListEntriesEndpoint
         }
 
         var entries = await query.OrderByDescending(e => e.EntryDate).ToListAsync();
-        return Results.Ok(entries.Select(e => new EntryResponse(e.Id, e.UserId, e.Title, e.Amount, e.EntryDate)));
+        return Results.Ok(entries.Select(e => new EntryResponse(e.Id, e.UserId, e.Title, e.Amount, e.EntryDate, e.Period)));
     }
 }

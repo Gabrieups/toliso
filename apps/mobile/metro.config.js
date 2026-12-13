@@ -3,4 +3,16 @@
 // `packages/core`, que e consumido como TypeScript (sem passo de build).
 const { getDefaultConfig } = require("expo/metro-config")
 
-module.exports = getDefaultConfig(__dirname)
+const config = getDefaultConfig(__dirname)
+const queryStringCompat = require.resolve("./query-string-compat")
+
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  // O Expo Router 57 espera as exportações nomeadas do query-string 7.
+  if (moduleName === "query-string" && /[/\\]expo-router[/\\]/.test(context.originModulePath)) {
+    return { type: "sourceFile", filePath: queryStringCompat }
+  }
+
+  return context.resolveRequest(context, moduleName, platform)
+}
+
+module.exports = config

@@ -25,6 +25,7 @@ import { useAlertModal } from "@/hooks/use-alert-modal"
 import { DatePicker } from "@/components/ui/date-picker"
 
 interface AddExpenseModalProps {
+  initialPeriod: string
   isOpen: boolean
   onClose: () => void
   onAddExpense: () => void
@@ -46,7 +47,12 @@ interface UserShare {
 
 type DivisionType = "equal" | "custom"
 
-export function AddExpenseModal({ isOpen, onClose, onAddExpense, cards }: AddExpenseModalProps) {
+export function AddExpenseModal({ initialPeriod, isOpen, onClose, onAddExpense, cards }: AddExpenseModalProps) {
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null)
+  const period = selectedPeriod ?? initialPeriod
+  useEffect(() => {
+    if (!isOpen) setSelectedPeriod(null)
+  }, [isOpen])
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -159,6 +165,7 @@ export function AddExpenseModal({ isOpen, onClose, onAddExpense, cards }: AddExp
     setIsLoading(true)
 
     const formDataObj = new FormData()
+    formDataObj.set("period", period)
     formDataObj.append("title", formData.title)
     formDataObj.append("description", formData.description)
     formDataObj.append("amount", formData.amount)
@@ -290,6 +297,10 @@ export function AddExpenseModal({ isOpen, onClose, onAddExpense, cards }: AddExp
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="expense-period">Período</Label>
+            <Input id="expense-period" type="month" required value={period} onChange={(event) => setSelectedPeriod(event.target.value)} />
+          </div>
           <div className="grid gap-4 py-4">
             {isAdmin && (
               <div className="space-y-2">

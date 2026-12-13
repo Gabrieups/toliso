@@ -49,22 +49,10 @@ import {
   getCurrentPeriod,
   getPeriodDisplay,
   groupSharedTransactions,
-  isInPeriod,
   sumAmount,
   totalsByCard,
 } from "@toliso/core"
-import type { Transaction } from "@/types/transaction"
-
-interface Entry {
-  id: string
-  title: string
-  description: string
-  amount: number
-  date: string
-  userId: string
-  userName: string
-  userEmail: string
-}
+import type { Entry, Transaction } from "@toliso/core"
 
 interface CardData {
   id: string
@@ -163,11 +151,11 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
   const periods = useMemo(() => collectPeriods([...transactions, ...entries]), [transactions, entries])
 
   const periodTransactions = useMemo(
-    () => transactions.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => transactions.filter((item) => item.period === selectedPeriod),
     [transactions, selectedPeriod],
   )
   const periodEntries = useMemo(
-    () => entries.filter((item) => isInPeriod(item.date, selectedPeriod)),
+    () => entries.filter((item) => item.period === selectedPeriod),
     [entries, selectedPeriod],
   )
 
@@ -175,7 +163,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
     let result = periodTransactions
     if (selectedUser !== "all") result = result.filter((item) => item.userEmail === selectedUser)
     if (selectedCard !== "all") result = result.filter((item) => item.cardName === selectedCard)
-    return groupSharedTransactions(result as any) as Transaction[]
+    return groupSharedTransactions(result)
   }, [periodTransactions, selectedUser, selectedCard])
 
   const filteredEntries = useMemo(
@@ -475,6 +463,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
       </Card>
 
       <AddEntryModal
+        initialPeriod={selectedPeriod}
         isOpen={isAddEntryModalOpen}
         onClose={() => setIsAddEntryModalOpen(false)}
         onAddEntry={loadData}
@@ -483,6 +472,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
 
       {!hasNoCards ? (
         <AddExpenseModal
+          initialPeriod={selectedPeriod}
           isOpen={isAddExpenseModalOpen}
           onClose={() => setIsAddExpenseModalOpen(false)}
           onAddExpense={loadData}

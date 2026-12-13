@@ -21,6 +21,7 @@ import { useAlertModal } from "@/hooks/use-alert-modal"
 import { getActiveUsersAction } from "@/app/actions/transactions"
 
 interface AddEntryModalProps {
+  initialPeriod: string
   isOpen: boolean
   onClose: () => void
   onAddEntry: () => void
@@ -33,7 +34,12 @@ interface User {
   email: string
 }
 
-export function AddEntryModal({ isOpen, onClose, onAddEntry, isAdmin = false }: AddEntryModalProps) {
+export function AddEntryModal({ initialPeriod, isOpen, onClose, onAddEntry, isAdmin = false }: AddEntryModalProps) {
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null)
+  const period = selectedPeriod ?? initialPeriod
+  useEffect(() => {
+    if (!isOpen) setSelectedPeriod(null)
+  }, [isOpen])
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -79,6 +85,7 @@ export function AddEntryModal({ isOpen, onClose, onAddEntry, isAdmin = false }: 
     setIsLoading(true)
 
     const formDataObj = new FormData()
+    formDataObj.set("period", period)
     formDataObj.append("title", formData.title)
     formDataObj.append("description", formData.description)
     formDataObj.append("amount", formData.amount)
@@ -134,6 +141,10 @@ export function AddEntryModal({ isOpen, onClose, onAddEntry, isAdmin = false }: 
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="entry-period">Período</Label>
+            <Input id="entry-period" type="month" required value={period} onChange={(event) => setSelectedPeriod(event.target.value)} />
+          </div>
           <div className="grid gap-4 py-4">
             {isAdmin && (
               <div className="space-y-2">

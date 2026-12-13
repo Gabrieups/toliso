@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react"
-import { collectPeriods, getCurrentPeriod, getPeriodDisplay } from "@toliso/core"
+import { type PeriodItem, collectPeriods, getCurrentPeriod, getPeriodDisplay } from "@toliso/core"
 
 /**
  * Navegação entre períodos de fatura.
@@ -9,7 +9,7 @@ import { collectPeriods, getCurrentPeriod, getPeriodDisplay } from "@toliso/core
  * de comparação (`"current"` nunca bate com um período de verdade) e deixa a
  * navegação previsível.
  */
-export function usePeriodNavigation(items: Array<{ date: string }>) {
+export function usePeriodNavigation(items: PeriodItem[]) {
   const [selected, setSelected] = useState<string>(() => getCurrentPeriod())
 
   const periods = useMemo(() => collectPeriods(items), [items])
@@ -34,7 +34,7 @@ export function usePeriodNavigation(items: Array<{ date: string }>) {
     selected,
     setSelected,
     periods: allPeriods,
-    display: getPeriodDisplay(selected),
+    display: getPeriodDisplay(selected, { includeRange: false }),
     /** Rótulo curto para cabeçalhos, ex.: `FEV/2025`. */
     shortDisplay: getPeriodDisplay(selected, { includeRange: false }),
     goToOlder,

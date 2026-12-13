@@ -34,6 +34,7 @@
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.3",
     "expo-updates": "~57.0.19",
+    "query-string": "10.0.1",
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-android-widget": "^0.22.1",
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@babel/plugin-transform-unicode-sets-regex": "^7.29.17",
     "@types/react": "~19.2.4",
     "typescript": "~5.9.3"
   },

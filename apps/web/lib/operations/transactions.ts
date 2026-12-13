@@ -1,11 +1,15 @@
 import { cardService, transactionService, userService } from "@/lib/dynamodb"
 import { sendPushInBackground } from "@/lib/push"
 import {
+  addCalendarMonths,
   expenseDeletedNotification,
   expenseForYouNotification,
   fromISODate,
+  getPeriodDisplay,
   sharedExpenseNotification,
   toTimestamp,
+  isValidPeriod,
+  shiftPeriod,
   type CreateTransactionPayload,
   type PublicUser,
   type Transaction,
@@ -52,6 +56,7 @@ export async function createTransaction(
     customShares = [],
     targetUserId,
     customDate,
+    period,
   } = input
 
   if (!title || !amount || !cardName) {
@@ -62,7 +67,9 @@ export async function createTransaction(
     throw new OperationError("O valor deve ser maior que zero")
   }
 
-  if (installments < 1 || installments > 60) {
+  if (!isValidPeriod(period)) throw new OperationError("Informe um período válido (AAAA-MM)")
+
+  if (!Number.isInteger(installments) || installments < 1 || installments > 60) {
     throw new OperationError("Número de parcelas deve ser entre 1 e 60")
   }
 
@@ -99,8 +106,12 @@ export async function createTransaction(
     installments > 1 ? `inst_${Date.now()}_${Math.random().toString(36).slice(2, 11)}` : undefined
   const recurringGroup = isRecurring ? `rec_${Date.now()}_${Math.random().toString(36).slice(2, 11)}` : undefined
 
+  const sharedGroup = isShared ? crypto.randomUUID() : undefined
   const transactionsToCreate: Array<Omit<Transaction, "id" | "createdAt" | "updatedAt">> = []
   const monthsToCreate = isRecurring ? 12 : 1 // Recorrente gera 12 meses adiante
+  if (!isValidPeriod(shiftPeriod(period, monthsToCreate + installments - 2))) {
+    throw new OperationError("O período final da despesa está fora do intervalo permitido")
+  }
 
   // `new Date("2025-08-31")` é meia-noite UTC, que no Brasil cai no dia 30.
   // `fromISODate` ancora ao meio-dia local e preserva o dia escolhido.
@@ -115,9 +126,9 @@ export async function createTransaction(
       const amountPerInstallment = user.amount / installments
 
       for (let installment = 1; installment <= installments; installment++) {
-        const installmentDate = new Date(baseDate)
-        installmentDate.setMonth(installmentDate.getMonth() + month + (installment - 1))
+        const installmentDate = addCalendarMonths(baseDate, month + installment - 1)
 
+        const occurrencePeriod = shiftPeriod(period, month + installment - 1)
         let transactionTitle = title
 
         if (installments > 1) {
@@ -125,7 +136,7 @@ export async function createTransaction(
         }
 
         if (isRecurring && monthsToCreate > 1) {
-          const monthName = installmentDate.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })
+          const monthName = getPeriodDisplay(occurrencePeriod, { includeRange: false })
           transactionTitle = `${transactionTitle} - ${monthName}`
         }
 
@@ -146,6 +157,8 @@ export async function createTransaction(
           originalAmount: amount,
           cardId: selectedCard.id,
           cardName: selectedCard.name,
+          period: occurrencePeriod,
+          ...(sharedGroup ? { sharedGroup } : {}),
           date: installmentDate.toISOString(),
           isInstallment: installments > 1,
           totalInstallments: installments > 1 ? installments : undefined,
@@ -257,27 +270,26 @@ export async function editTransaction(
     const installmentTransactions = await transactionService.getByInstallmentGroup(transaction.installmentGroup)
     installmentTransactions.sort((a, b) => (a.currentInstallment || 0) - (b.currentInstallment || 0))
 
-    const firstInstallment = installmentTransactions[0]
-    if (!firstInstallment) {
+    if (installmentTransactions.length === 0) {
       throw new OperationError("Parcelas não encontradas", 404)
     }
 
-    const originalDate = new Date(firstInstallment.date)
+    const originalDate = new Date(transaction.date)
     const newDate = new Date(toTimestamp(date) ?? transaction.date)
     const monthsDiff =
       (newDate.getFullYear() - originalDate.getFullYear()) * 12 + (newDate.getMonth() - originalDate.getMonth())
 
     for (const installment of installmentTransactions) {
-      const installmentDate = new Date(installment.date)
-      installmentDate.setMonth(installmentDate.getMonth() + monthsDiff)
-
       const updates: Record<string, unknown> = {
         title: `${title} (${installment.currentInstallment}/${installment.totalInstallments})`,
         description,
         amount,
         cardId: selectedCard.id,
         cardName: selectedCard.name,
-        date: installmentDate.toISOString(),
+      }
+
+      if (monthsDiff !== 0) {
+        updates.date = addCalendarMonths(new Date(installment.date), monthsDiff).toISOString()
       }
 
       if (targetUser) {

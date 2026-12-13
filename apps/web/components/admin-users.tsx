@@ -572,6 +572,7 @@ export function AdminUsers() {
       </Card>
 
       <AddEntryModal
+        initialPeriod={selectedPeriod}
         isOpen={isAddPaymentModalOpen}
         onClose={() => setIsAddPaymentModalOpen(false)}
         onAddEntry={handlePaymentAdded}
