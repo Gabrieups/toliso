@@ -116,6 +116,34 @@
     color: var(--signature-ink);
   }
 
+  .rubrica-trace {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rubrica-trace {
+      display: inline;
+      stroke-dasharray: 1;
+      animation: rubrica-trace 1.8s var(--ease-out) infinite;
+    }
+
+    .rubrica-fill {
+      animation: rubrica-fill 1.8s ease-in-out infinite;
+    }
+  }
+
+  @keyframes rubrica-trace {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    58%, 65% { stroke-dashoffset: 0; opacity: 1; }
+    78%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  @keyframes rubrica-fill {
+    0%, 58% { opacity: 0; }
+    76%, 88% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
   .signature-panel {
     position: relative;
     isolation: isolate;

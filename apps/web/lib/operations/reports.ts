@@ -60,8 +60,8 @@ function buildReportEmailHtml(input: {
       <table width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="center" style="padding: 20px 0;">
-            <img src="https://toliso.hezo.dev.br/ToLiso-Logo-Cor.png" alt="To Liso Logo" width="150" style="display:block;" />
-            <h2 style="color: #2ECC71; margin: 10px 0;">To Liso</h2>
+            <img src="https://toliso.hezo.dev.br/apple-icon.png" alt="" width="64" height="64" style="display:block; border-radius: 16px;" />
+            <h2 style="color: #142F25; margin: 10px 0;">To Liso</h2>
           </td>
         </tr>
 

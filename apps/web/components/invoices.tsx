@@ -11,6 +11,7 @@ import { getCardsAction } from "@/app/actions/cards"
 import { deleteEntryAction } from "@/app/actions/entries"
 import { AddEntryModal } from "@/components/add-entry-modal"
 import { BalancePanel } from "@/components/balance-panel"
+import { RubricaLoading } from "@/components/rubrica"
 import { PeriodBar } from "@/components/period-bar"
 import { StatCard } from "@/components/stat-card"
 import { CardBrandIcon } from "@/components/card-brand-icon"
@@ -120,11 +121,7 @@ export function Invoices() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div
-          role="status"
-          aria-label="Carregando"
-          className="h-10 w-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary"
-        />
+        <RubricaLoading label="Carregando faturas" />
       </div>
     )
   }

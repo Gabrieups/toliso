@@ -8,6 +8,7 @@ import { AdminUsers } from "@/components/admin-users"
 import { AdminCards } from "@/components/admin-cards"
 import { Invoices } from "@/components/invoices"
 import { AppSidebar } from "@/components/app-sidebar"
+import { Rubrica, RubricaLoading } from "@/components/rubrica"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { CustomSidebarTrigger } from "@/components/custom-sidebar-trigger"
 import { ThemeProvider } from "@/contexts/theme-context"
@@ -30,7 +31,7 @@ function SyncButton() {
       aria-busy={isSyncing}
       className="h-9 w-9 text-muted-foreground hover:text-primary"
     >
-      <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
+      {isSyncing ? <Rubrica animated className="size-4" /> : <RefreshCw className="size-4" />}
     </Button>
   )
 }
@@ -182,11 +183,7 @@ export default function Page() {
     <ThemeProvider>
       {isLoading ? (
         <div className="flex min-h-dvh items-center justify-center">
-          <div
-            role="status"
-            aria-label="Carregando"
-            className="h-12 w-12 animate-spin rounded-full border-2 border-primary/25 border-t-primary"
-          />
+          <RubricaLoading className="size-20" label="Carregando To Liso" />
         </div>
       ) : !isAuthenticated ? (
         <LoginForm onLogin={handleLogin} />
@@ -205,7 +202,10 @@ export default function Page() {
                 <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-3 px-4 sm:h-16 sm:px-8 lg:px-10">
                   <CustomSidebarTrigger />
                   <span className="flex-1 text-sm font-semibold">
-                    <span className="md:hidden">To Liso</span>
+                    <span className="flex items-center gap-2 md:hidden">
+                      <Rubrica className="size-5 text-primary" />
+                      To Liso
+                    </span>
                     <span className="hidden md:inline">{pageMeta.title}</span>
                   </span>
                   <SyncButton />

@@ -1,7 +1,8 @@
 "use client"
 
 import type * as React from "react"
-import { CreditCard, Home, LayoutDashboard, LogOut, Receipt, Settings, Shield, User, Users, Wallet } from "lucide-react"
+import { Home, LayoutDashboard, LogOut, Receipt, Settings, Shield, User, Users, Wallet } from "lucide-react"
+import { Rubrica } from "@/components/rubrica"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 import {
@@ -74,7 +75,7 @@ export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, user
       <SidebarHeader>
         <div className="flex items-center gap-3 px-3 pb-5 pt-4">
           <div className="brand-mark flex size-9 shrink-0 items-center justify-center rounded-[11px]">
-            <CreditCard className="size-[18px]" />
+            <Rubrica className="size-6" />
           </div>
           <div className="grid flex-1 text-left leading-tight">
             <span className="truncate text-lg font-bold tracking-[-0.06em]">To Liso</span>

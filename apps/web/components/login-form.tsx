@@ -6,7 +6,8 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { AlertCircle, ArrowRight, CreditCard, Eye, EyeOff, Loader2 } from "lucide-react"
+import { AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react"
+import { Rubrica } from "@/components/rubrica"
 import { ThemeToggleCompact } from "@/components/theme-toggle-compact"
 import { loginAction } from "@/app/actions/auth"
 
@@ -52,7 +53,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       <div className="signature-panel login-panel flex flex-col justify-between gap-8 rounded-2xl p-6 sm:p-10 lg:min-h-[34rem] lg:gap-16 lg:p-12 xl:p-16">
         <div className="signature-content flex items-center gap-3">
           <div className="brand-mark grid size-9 place-items-center rounded-[11px]">
-            <CreditCard aria-hidden className="size-[18px]" />
+            <Rubrica className="size-6" />
           </div>
           <span className="text-xl font-bold tracking-[-0.065em]">To Liso</span>
         </div>
@@ -124,10 +125,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               </div>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+            <Button type="submit" size="lg" className="w-full" disabled={isLoading} aria-busy={isLoading}>
               {isLoading ? (
                 <>
-                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
+                  <Rubrica animated className="size-4" />
                   Entrando...
                 </>
               ) : (

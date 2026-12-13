@@ -23,6 +23,7 @@ import { useAlertModal } from "@/hooks/use-alert-modal"
 import { useSyncContext } from "@/contexts/sync-context"
 import { createCardAction, updateCardAction, deleteCardAction, getCardsAction } from "@/app/actions/cards"
 import { CardBrandIcon } from "@/components/card-brand-icon"
+import { RubricaLoading } from "@/components/rubrica"
 
 interface CreditCardData {
   id: string
@@ -391,7 +392,9 @@ export function AdminCards() {
           )}
 
           {isLoading ? (
-            <div className="text-center py-8">Carregando cartões...</div>
+            <div className="flex justify-center py-8">
+              <RubricaLoading label="Carregando cartões" />
+            </div>
           ) : cards.length === 0 ? (
             <div className="text-center py-12">
               <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />

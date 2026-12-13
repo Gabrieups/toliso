@@ -7,6 +7,7 @@ import { AlertCircle, ArrowDownLeft, ArrowUpRight, Plus, Receipt, Wallet } from 
 import { AddExpenseModal } from "@/components/add-expense-modal"
 import { AddEntryModal } from "@/components/add-entry-modal"
 import { BalancePanel } from "@/components/balance-panel"
+import { RubricaLoading } from "@/components/rubrica"
 import { TransactionHistory } from "@/components/transaction-history"
 import { EntryHistory } from "@/components/entry-history"
 import { PeriodBar } from "@/components/period-bar"
@@ -142,11 +143,7 @@ export function Home({ userName, userRole }: HomeProps) {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div
-          role="status"
-          aria-label="Carregando"
-          className="h-10 w-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary"
-        />
+        <RubricaLoading label="Carregando movimentações" />
       </div>
     )
   }
