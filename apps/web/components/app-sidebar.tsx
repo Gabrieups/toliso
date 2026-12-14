@@ -1,9 +1,10 @@
 "use client"
 
 import type * as React from "react"
-import { Home, LayoutDashboard, LogOut, PanelLeft, PanelLeftOpen, Receipt, Settings, Shield, User, Users, Wallet } from "lucide-react"
+import { Home, LayoutDashboard, LogOut, PanelLeft, PanelLeftOpen, Receipt, RefreshCw, Settings, Shield, User, Users, Wallet } from "lucide-react"
 import { Rubrica } from "@/components/rubrica"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useSyncContext } from "@/contexts/sync-context"
 import { cn } from "@/lib/utils"
 
 import {
@@ -28,6 +29,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   onLogout: () => void
   userRole: "admin" | "user"
   userName: string
+  showSync?: boolean
 }
 
 interface MenuSection {
@@ -37,7 +39,27 @@ interface MenuSection {
 
 const menuButtonClass = "h-11 gap-3 px-3 text-muted-foreground [&>svg]:size-5 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:sr-only"
 
-export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, userName, ...props }: AppSidebarProps) {
+function SidebarSyncButton() {
+  const { isSyncing, syncAll } = useSyncContext()
+  const label = isSyncing ? "Sincronizando…" : "Sincronizar dados"
+
+  return (
+    <SidebarMenuButton
+      type="button"
+      onClick={syncAll}
+      disabled={isSyncing}
+      aria-label="Sincronizar dados"
+      aria-busy={isSyncing}
+      tooltip={label}
+      className={menuButtonClass}
+    >
+      {isSyncing ? <Rubrica animated /> : <RefreshCw aria-hidden="true" />}
+      <span>{label}</span>
+    </SidebarMenuButton>
+  )
+}
+
+export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, userName, showSync, ...props }: AppSidebarProps) {
   const { isMobile, open, setOpenMobile, toggleSidebar } = useSidebar()
   const toggleLabel = open ? "Compactar barra lateral" : "Expandir barra lateral"
   // O menu é agrupado por intenção: o dia a dia primeiro, administração depois.
@@ -142,6 +164,12 @@ export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, user
 
       <SidebarFooter className="border-t px-4 py-3 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
+          {showSync ? (
+            <SidebarMenuItem>
+              <SidebarSyncButton />
+            </SidebarMenuItem>
+          ) : null}
+
           {isMobile ? null : (
             <SidebarMenuItem>
               <SidebarMenuButton
