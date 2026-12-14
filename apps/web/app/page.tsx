@@ -182,7 +182,7 @@ export default function Page() {
   return (
     <ThemeProvider>
       {isLoading ? (
-        <div className="flex min-h-dvh items-center justify-center">
+        <div className="fixed inset-0 grid place-items-center">
           <RubricaLoading className="size-20" label="Carregando To Liso" />
         </div>
       ) : !isAuthenticated ? (
@@ -211,7 +211,7 @@ export default function Page() {
                   <SyncButton />
                 </div>
               </header>
-              <div className="mx-auto w-full max-w-[76rem] flex-1 px-4 pb-12 pt-6 sm:px-8 sm:pt-9 lg:px-10">
+              <div className="mx-auto flex w-full max-w-[76rem] flex-1 flex-col px-4 pb-12 pt-6 sm:px-8 sm:pt-9 lg:px-10">
                 {isHome ? null : (
                   <div className="mb-6 space-y-2">
                     <h1 className="text-[2rem] font-semibold leading-none tracking-[-0.05em] sm:text-[2.75rem]">

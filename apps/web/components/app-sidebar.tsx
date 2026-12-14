@@ -1,9 +1,10 @@
 "use client"
 
 import type * as React from "react"
-import { Home, LayoutDashboard, LogOut, Receipt, Settings, Shield, User, Users, Wallet } from "lucide-react"
+import { Home, LayoutDashboard, LogOut, PanelLeft, PanelLeftOpen, Receipt, Settings, Shield, User, Users, Wallet } from "lucide-react"
 import { Rubrica } from "@/components/rubrica"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { cn } from "@/lib/utils"
 
 import {
   Sidebar,
@@ -19,7 +20,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { getInitials } from "@toliso/core"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
@@ -35,8 +35,11 @@ interface MenuSection {
   items: Array<{ title: string; url: string; icon: React.ComponentType<{ className?: string }> }>
 }
 
+const menuButtonClass = "h-11 gap-3 px-3 text-muted-foreground [&>svg]:size-5 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:sr-only"
+
 export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, userName, ...props }: AppSidebarProps) {
-  const { isMobile, setOpenMobile } = useSidebar()
+  const { isMobile, open, setOpenMobile, toggleSidebar } = useSidebar()
+  const toggleLabel = open ? "Compactar barra lateral" : "Expandir barra lateral"
   // O menu é agrupado por intenção: o dia a dia primeiro, administração depois.
   // Antes tudo vinha numa lista só, o que fazia "Gerenciar cartões" competir
   // visualmente com "Home".
@@ -71,22 +74,40 @@ export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, user
         ]
 
   return (
-    <Sidebar collapsible="offcanvas" className="border-none bg-transparent" {...props}>
-      <SidebarHeader>
-        <div className="flex items-center gap-3 px-3 pb-5 pt-4">
+    <Sidebar collapsible="icon" className="border-none bg-transparent" {...props}>
+      <SidebarHeader className="gap-5 px-5 pb-4 pt-5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
+        <div className="flex items-center gap-3">
           <div className="brand-mark flex size-9 shrink-0 items-center justify-center rounded-[11px]">
             <Rubrica className="size-6" />
           </div>
-          <div className="grid flex-1 text-left leading-tight">
-            <span className="truncate text-lg font-bold tracking-[-0.06em]">To Liso</span>
+          <span className="whitespace-nowrap text-lg font-bold tracking-[-0.06em] group-data-[collapsible=icon]:sr-only">
+            To Liso
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3" title={userName}>
+          <Avatar className="size-10 shrink-0 border border-sidebar-border" aria-hidden="true">
+            <AvatarFallback className="bg-primary/[.12] text-xs font-semibold text-primary">
+              {getInitials(userName)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="grid min-w-0 leading-tight group-data-[collapsible=icon]:sr-only">
+            <span className="truncate text-sm font-semibold">{userName}</span>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              {userRole === "admin" ? <Shield className="size-3" /> : <User className="size-3" />}
+              {userRole === "admin" ? "Administrador" : "Usuário"}
+            </span>
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
+      <SidebarContent className="gap-1 px-2 group-data-[collapsible=icon]:overflow-y-auto">
         {sections.map((section) => (
-          <SidebarGroup key={section.label}>
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <SidebarGroup
+            key={section.label}
+            className="group-data-[collapsible=icon]:border-t group-data-[collapsible=icon]:border-sidebar-border group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:first:border-t-0"
+          >
+            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-data-[collapsible=icon]:hidden">
               {section.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -97,21 +118,18 @@ export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, user
                   return (
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton
-                        asChild
+                        type="button"
                         isActive={isActive}
-                        className="h-10 rounded-md px-3 text-muted-foreground data-[active=true]:bg-primary/[.11] data-[active=true]:font-semibold data-[active=true]:text-primary"
+                        tooltip={item.title}
+                        className={menuButtonClass}
+                        onClick={() => {
+                          onPageChange(item.url)
+                          if (isMobile) setOpenMobile(false)
+                        }}
+                        aria-current={isActive ? "page" : undefined}
                       >
-                        <button
-                          onClick={() => {
-                            onPageChange(item.url)
-                            if (isMobile) setOpenMobile(false)
-                          }}
-                          aria-current={isActive ? "page" : undefined}
-                          className="flex w-full items-center gap-3"
-                        >
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.title}</span>
-                        </button>
+                        <item.icon aria-hidden="true" />
+                        <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -122,47 +140,37 @@ export function AppSidebar({ currentPage, onPageChange, onLogout, userRole, user
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t p-4">
+      <SidebarFooter className="border-t px-4 py-3 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
+          {isMobile ? null : (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                type="button"
+                onClick={toggleSidebar}
+                tooltip={toggleLabel}
+                aria-expanded={open}
+                className={menuButtonClass}
+              >
+                {open ? <PanelLeft aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}
+                <span>{toggleLabel}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+
           <SidebarMenuItem>
-            <div className="glass glass-soft glass-flat mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5">
-              <Avatar className="h-9 w-9">
-                <AvatarFallback className="bg-primary/[.12] text-xs font-semibold text-primary">
-                  {getInitials(userName)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-semibold">{userName}</span>
-                <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                  {userRole === "admin" ? (
-                    <>
-                      <Shield className="h-3 w-3" />
-                      Administrador
-                    </>
-                  ) : (
-                    <>
-                      <User className="h-3 w-3" />
-                      Usuário
-                    </>
-                  )}
-                </span>
-              </div>
-            </div>
+            <ThemeToggle className={menuButtonClass} />
           </SidebarMenuItem>
 
           <SidebarMenuItem>
-            <ThemeToggle />
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <Button
-              variant="ghost"
+            <SidebarMenuButton
+              type="button"
               onClick={onLogout}
-              className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+              tooltip="Sair"
+              className={cn(menuButtonClass, "text-destructive hover:bg-destructive/10 hover:text-destructive")}
             >
-              <LogOut className="h-4 w-4" />
-              Sair
-            </Button>
+              <LogOut aria-hidden="true" />
+              <span>Sair</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

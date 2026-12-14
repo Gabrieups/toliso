@@ -27,6 +27,7 @@ interface CardData {
 
 interface TransactionHistoryProps {
   transactions: Transaction[]
+  isSearching?: boolean
   onDeleteTransaction: (id: string) => void
   onEditTransaction?: (transaction: Transaction) => void
   showUserInfo?: boolean
@@ -38,6 +39,7 @@ const FALLBACK_CARD = { color: "hsl(var(--primary))", type: "visa" as const }
 
 export function TransactionHistory({
   transactions,
+  isSearching = false,
   onDeleteTransaction,
   onEditTransaction,
   showUserInfo = false,
@@ -55,9 +57,13 @@ export function TransactionHistory({
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-foreground/5">
           <CreditCard className="h-6 w-6 text-muted-foreground" />
         </div>
-        <h3 className="text-base font-semibold">Nenhuma despesa neste período</h3>
+        <h3 className="text-base font-semibold">
+          {isSearching ? "Nenhuma despesa encontrada" : "Nenhuma despesa neste período"}
+        </h3>
         <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-          {showUserInfo
+          {isSearching
+            ? "Altere a busca ou ajuste os filtros."
+            : showUserInfo
             ? "Nenhum usuário lançou despesas por aqui ainda."
             : "Use o botão Adicionar para registrar sua primeira despesa."}
         </p>

@@ -9,6 +9,7 @@ import { ActionFab } from "@/components/ActionFab"
 import { useAlert } from "@/components/AlertProvider"
 import { Chip } from "@/components/Chip"
 import { EmptyState, Loading } from "@/components/Feedback"
+import { Field } from "@/components/Field"
 import { EditExpenseSheet } from "@/components/forms/EditExpenseSheet"
 import { EntrySheet } from "@/components/forms/EntrySheet"
 import { ExpenseSheet } from "@/components/forms/ExpenseSheet"
@@ -27,6 +28,7 @@ import { useData } from "@/state/data"
 import { useTheme } from "@/theme/ThemeProvider"
 import { radius, spacing } from "@/theme/tokens"
 import {
+  filterTransactionsBySearch,
   formatCurrency,
   groupSharedTransactions,
   sumAmount,
@@ -51,6 +53,7 @@ export default function DashboardScreen() {
   const [tab, setTab] = useState<Tab>("expenses")
   const [userFilter, setUserFilter] = useState<string>("all")
   const [cardFilter, setCardFilter] = useState<string>("all")
+  const [expenseSearch, setExpenseSearch] = useState("")
   const [isFiltersOpen, setFiltersOpen] = useState(false)
   const [isExpenseOpen, setExpenseOpen] = useState(false)
   const [isEntryOpen, setEntryOpen] = useState(false)
@@ -82,6 +85,11 @@ export default function DashboardScreen() {
     if (cardFilter !== "all") result = result.filter((item) => item.cardName === cardFilter)
     return groupSharedTransactions(result)
   }, [periodTransactions, userFilter, cardFilter])
+
+  const visibleTransactions = useMemo(
+    () => filterTransactionsBySearch(filteredTransactions, expenseSearch),
+    [filteredTransactions, expenseSearch],
+  )
 
   const filteredEntries = useMemo(
     () => (userFilter === "all" ? periodEntries : periodEntries.filter((item) => item.userEmail === userFilter)),
@@ -155,6 +163,7 @@ export default function DashboardScreen() {
           { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + 160 },
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={isSyncing}
@@ -268,21 +277,35 @@ export default function DashboardScreen() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: "expenses", label: "Despesas", count: filteredTransactions.length },
+              { value: "expenses", label: "Despesas", count: visibleTransactions.length },
               { value: "payments", label: "Pagamentos", count: filteredEntries.length },
             ]}
           />
 
           {tab === "expenses" ? (
-            filteredTransactions.length === 0 ? (
+            <Field
+              icon="search-outline"
+              accessibilityLabel="Buscar despesas por nome ou valor"
+              placeholder="Buscar por nome ou valor"
+              value={expenseSearch}
+              onChangeText={setExpenseSearch}
+              autoCorrect={false}
+              autoCapitalize="none"
+              clearButtonMode="while-editing"
+              returnKeyType="search"
+            />
+          ) : null}
+
+          {tab === "expenses" ? (
+            visibleTransactions.length === 0 ? (
               <EmptyState
                 icon="receipt-outline"
                 title="Nenhuma despesa encontrada"
-                description="Ajuste os filtros ou escolha outro período."
+                description={expenseSearch.trim() ? "Altere a busca ou ajuste os filtros." : "Ajuste os filtros ou escolha outro período."}
               />
             ) : (
               <View style={styles.list}>
-                {filteredTransactions.map((transaction) => {
+                {visibleTransactions.map((transaction) => {
                   const card = cardLookup.get(transaction.cardName)
                   return (
                     <TransactionRow

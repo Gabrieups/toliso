@@ -120,7 +120,7 @@ export function Invoices() {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
+      <div className="grid flex-1 place-items-center py-10">
         <RubricaLoading label="Carregando faturas" />
       </div>
     )

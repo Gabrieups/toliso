@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -12,6 +13,7 @@ import {
   CreditCard,
   Plus,
   Receipt,
+  Search,
   SlidersHorizontal,
   TrendingDown,
   TrendingUp,
@@ -46,6 +48,7 @@ import { useAlertModal } from "@/hooks/use-alert-modal"
 import { useSyncContext } from "@/contexts/sync-context"
 import {
   collectPeriods,
+  filterTransactionsBySearch,
   formatCurrency,
   getCurrentPeriod,
   getPeriodDisplay,
@@ -80,6 +83,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
   const [cards, setCards] = useState<CardData[]>([])
   const [selectedCard, setSelectedCard] = useState<string>("all")
   const [selectedUser, setSelectedUser] = useState<string>("all")
+  const [expenseSearch, setExpenseSearch] = useState("")
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false)
   const [isAddEntryModalOpen, setIsAddEntryModalOpen] = useState(false)
   const [isEditExpenseModalOpen, setIsEditExpenseModalOpen] = useState(false)
@@ -167,6 +171,11 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
     return groupSharedTransactions(result)
   }, [periodTransactions, selectedUser, selectedCard])
 
+  const visibleTransactions = useMemo(
+    () => filterTransactionsBySearch(filteredTransactions, expenseSearch),
+    [filteredTransactions, expenseSearch],
+  )
+
   const filteredEntries = useMemo(
     () => (selectedUser === "all" ? periodEntries : periodEntries.filter((item) => item.userEmail === selectedUser)),
     [periodEntries, selectedUser],
@@ -216,7 +225,7 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
+      <div className="grid flex-1 place-items-center py-10">
         <RubricaLoading label="Carregando painel" />
       </div>
     )
@@ -437,13 +446,25 @@ export function Dashboard({ onLogout, currentPage = "dashboard", userRole }: Das
         <CardContent>
           <Tabs defaultValue="transactions" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="transactions">Despesas ({filteredTransactions.length})</TabsTrigger>
+              <TabsTrigger value="transactions">Despesas ({visibleTransactions.length})</TabsTrigger>
               <TabsTrigger value="entries">Pagamentos ({filteredEntries.length})</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="transactions" className="mt-4">
+            <TabsContent value="transactions" className="mt-4 space-y-4">
+              <div className="relative">
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  aria-label="Buscar despesas por nome ou valor"
+                  placeholder="Buscar por nome ou valor"
+                  value={expenseSearch}
+                  onChange={(event) => setExpenseSearch(event.target.value)}
+                  className="pl-10"
+                />
+              </div>
               <TransactionHistory
-                transactions={filteredTransactions}
+                transactions={visibleTransactions}
+                isSearching={expenseSearch.trim().length > 0}
                 onDeleteTransaction={handleDeleteTransaction}
                 onEditTransaction={handleEditTransaction}
                 showUserInfo
