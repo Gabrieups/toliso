@@ -9,7 +9,7 @@ import { Animated, Dimensions, Easing, Image, StyleSheet, Text, View } from "rea
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window")
 const COIN_COUNT = 12
-const BACKDROP = "#0B1220"
+const BACKDROP = "#142F25"
 
 interface CoinConfig {
   left: number
@@ -87,7 +87,7 @@ export function CoinsSplash({ reduceMotion }: { reduceMotion: boolean }) {
       {reduceMotion ? null : coins.map((config, index) => (
         <Coin key={index} config={config} />
       ))}
-      <Image source={require("../../assets/logo-mark.png")} style={styles.logo} resizeMode="contain" />
+      <Image source={require("../../assets/adaptive-icon.png")} style={styles.logo} resizeMode="contain" fadeDuration={0} />
     </View>
   )
 }
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   logo: {
-    width: 96,
-    height: 96,
+    width: 180,
+    height: 180,
   },
 })

@@ -8,33 +8,12 @@ import { AdminUsers } from "@/components/admin-users"
 import { AdminCards } from "@/components/admin-cards"
 import { Invoices } from "@/components/invoices"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Rubrica, RubricaLoading } from "@/components/rubrica"
+import { RubricaLoading } from "@/components/rubrica"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { CustomSidebarTrigger } from "@/components/custom-sidebar-trigger"
 import { ThemeProvider } from "@/contexts/theme-context"
-import { SyncProvider, useSyncContext } from "@/contexts/sync-context"
-import { Button } from "@/components/ui/button"
-import { RefreshCw } from "lucide-react"
+import { SyncProvider } from "@/contexts/sync-context"
 import { Settings } from "@/components/settings"
-
-function SyncButton() {
-  const { syncAll, isSyncing } = useSyncContext()
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={syncAll}
-      disabled={isSyncing}
-      title="Sincronizar dados"
-      aria-label="Sincronizar dados"
-      aria-busy={isSyncing}
-      className="h-9 w-9 text-muted-foreground hover:text-primary"
-    >
-      {isSyncing ? <Rubrica animated className="size-4" /> : <RefreshCw className="size-4" />}
-    </Button>
-  )
-}
 
 export default function Page() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -182,7 +161,7 @@ export default function Page() {
   return (
     <ThemeProvider>
       {isLoading ? (
-        <div className="flex min-h-dvh items-center justify-center">
+        <div className="fixed inset-0 grid place-items-center">
           <RubricaLoading className="size-20" label="Carregando To Liso" />
         </div>
       ) : !isAuthenticated ? (
@@ -196,22 +175,11 @@ export default function Page() {
               onLogout={handleLogout}
               userRole={userRole}
               userName={userName}
+              showSync
             />
+            <CustomSidebarTrigger />
             <SidebarInset className="min-w-0">
-              <header className="workspace-bar sticky top-0 z-30 border-b">
-                <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-3 px-4 sm:h-16 sm:px-8 lg:px-10">
-                  <CustomSidebarTrigger />
-                  <span className="flex-1 text-sm font-semibold">
-                    <span className="flex items-center gap-2 md:hidden">
-                      <Rubrica className="size-5 text-primary" />
-                      To Liso
-                    </span>
-                    <span className="hidden md:inline">{pageMeta.title}</span>
-                  </span>
-                  <SyncButton />
-                </div>
-              </header>
-              <div className="mx-auto w-full max-w-[76rem] flex-1 px-4 pb-12 pt-6 sm:px-8 sm:pt-9 lg:px-10">
+              <div className="mx-auto flex w-full max-w-[76rem] flex-1 flex-col px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pt-9 md:pb-12 lg:px-10">
                 {isHome ? null : (
                   <div className="mb-6 space-y-2">
                     <h1 className="text-[2rem] font-semibold leading-none tracking-[-0.05em] sm:text-[2.75rem]">

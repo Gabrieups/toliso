@@ -87,6 +87,21 @@
 
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.76) transparent;
+  }
+
+  @supports not (scrollbar-width: thin) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: hsl(var(--muted-foreground) / 0.76) padding-box;
+    }
   }
 
   html {
@@ -106,11 +121,6 @@
 }
 
 @layer components {
-  .workspace-bar {
-    background-color: hsl(var(--background) / 0.94);
-    backdrop-filter: blur(12px);
-  }
-
   .brand-mark {
     background: var(--signature-accent);
     color: var(--signature-ink);

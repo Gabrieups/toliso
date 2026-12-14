@@ -7,6 +7,7 @@
  */
 
 import { isValidPeriod, getPeriodDisplay, type PeriodOptions } from "./period"
+import { formatAmount, parseAmount } from "./format"
 import type { CreditCard, Entry, Invoice, PaymentBlock, Transaction } from "./types"
 
 /**
@@ -73,6 +74,31 @@ export function groupSharedTransactions(transactions: Transaction[]): Transactio
   }
 
   return [...grouped.values(), ...individual]
+}
+
+function normalizeSearchText(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+}
+
+/** Busca pelo título ou por um dos valores exibidos na linha da despesa. */
+export function filterTransactionsBySearch(transactions: Transaction[], search: string): Transaction[] {
+  const query = search.trim()
+  if (!query) return transactions
+
+  const title = normalizeSearchText(query)
+  const price = query.replace(/\s/g, "").replace(/^R\$/i, "")
+  const amount = /^-?(?:\d+(?:[.,]\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)$/.test(price)
+    ? parseAmount(price)
+    : Number.NaN
+  const formattedAmount = Number.isFinite(amount) ? formatAmount(amount) : null
+
+  return transactions.filter((transaction) => {
+    if (normalizeSearchText(transaction.title).includes(title)) return true
+    if (formattedAmount === null) return false
+
+    return formatAmount(transaction.amount) === formattedAmount ||
+      (transaction.originalAmount != null && formatAmount(transaction.originalAmount) === formattedAmount)
+  })
 }
 
 /** Soma o campo `amount` de uma colecao de lancamentos. */
