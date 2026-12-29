@@ -84,6 +84,7 @@ jobs:
         run: |
           revision_suffix="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           revision="${CLOUD_RUN_SERVICE}-${revision_suffix}"
+          candidate_tag=ci-candidate
           run_scope=(--project="$GCP_PROJECT_ID" --region="$GCP_REGION" --quiet)
           existing_service="$(gcloud run services list "${run_scope[@]}" \
             --filter="metadata.name=${CLOUD_RUN_SERVICE}" --format='value(metadata.name)')"
@@ -99,7 +100,7 @@ jobs:
           gcloud run deploy "$CLOUD_RUN_SERVICE" "${run_scope[@]}" "${traffic_args[@]}" \
             --image="$IMAGE_REF" \
             --service-account="toliso-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
-            --revision-suffix="$revision_suffix" --tag=ci \
+            --revision-suffix="$revision_suffix" --tag="$candidate_tag" \
             --ingress=all --no-invoker-iam-check \
             --port=8080 --cpu=1 --memory=512Mi --cpu-throttling \
             --min=0 --max=1 --max-instances=1 --concurrency=8 --timeout=60s \
@@ -107,9 +108,9 @@ jobs:
             --update-env-vars=ASPNETCORE_ENVIRONMENT=Production \
             --remove-secrets=ConnectionStrings__Migrations --update-secrets="$secrets"
 
-          trap 'gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${run_scope[@]}" --remove-tags=ci' EXIT
+          trap 'gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${run_scope[@]}" --remove-tags="$candidate_tag"' EXIT
           candidate_url="$(gcloud run services describe "$CLOUD_RUN_SERVICE" "${run_scope[@]}" \
-            --format=json | jq -er '.status.traffic[] | select(.tag == "ci") | .url')"
+            --format=json | jq -er --arg tag "$candidate_tag" '.status.traffic[] | select(.tag == $tag) | .url')"
           curl --fail --silent --show-error --retry 4 --retry-delay 2 --max-time 30 \
             "${candidate_url}/health" | jq -e '.status == "ok"'
           auth_status="$(curl --silent --show-error --max-time 20 --output /dev/null \
