@@ -21,12 +21,13 @@ var configuration = new ConfigurationBuilder()
     .SetBasePath(apiProjectPath)
     .AddJsonFile("appsettings.json")
     .AddJsonFile("appsettings.Development.json", optional: true)
+    .AddEnvironmentVariables()
     .Build();
 
 var connectionString = configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("COLE_SUA_SENHA_AQUI"))
 {
-    Console.WriteLine("ERRO: ConnectionStrings:Default não configurada (ou ainda com o placeholder de senha) em appsettings.json.");
+    Console.WriteLine("ERRO: configure ConnectionStrings__Default com a conexão do Postgres.");
     return 1;
 }
 

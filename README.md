@@ -135,6 +135,8 @@ cd apps/mobile && npx eas-cli build --platform android --profile preview --local
 
 ## Deploy na Vercel
 
+O backend ASP.NET Core pode ser publicado à parte no Cloud Run pelo [workflow Backend CI/CD](.github/workflows/backend-cloud-run.yml).
+
 O deploy publica **apenas a plataforma web**. Mudanças que tocam só o aplicativo não geram build.
 
 Na configuração do projeto na Vercel:

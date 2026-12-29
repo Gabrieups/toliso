@@ -1,0 +1,15 @@
+**
+!Directory.Build.props
+!src/
+!src/Toliso.Backend.Api/
+!src/Toliso.Backend.Api/**
+
+**/bin/
+**/obj/
+**/.env*
+**/appsettings.*.json
+**/Properties/launchSettings.json
+**/gha-creds-*.json
+**/*.key
+**/*.pem
+**/*.pfx

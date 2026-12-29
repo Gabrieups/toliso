@@ -1,0 +1,123 @@
+name: Backend CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-cloud-run.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-cloud-run.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run unit and PostgreSQL integration tests
+        run: dotnet test backend/Toliso.Backend.sln --configuration Release
+      - name: Validate the production image on pull requests
+        if: github.event_name == 'pull_request'
+        run: docker build --pull --tag toliso-api:ci backend
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION || 'southamerica-east1' }}
+      CLOUD_RUN_SERVICE: toliso-api
+      DB_SECRET_VERSION: ${{ vars.DB_SECRET_VERSION || '1' }}
+      CA_SECRET_VERSION: ${{ vars.CA_SECRET_VERSION || '1' }}
+      JWT_SECRET_VERSION: ${{ vars.JWT_SECRET_VERSION || '1' }}
+      REMINDERS_SECRET_VERSION: ${{ vars.REMINDERS_SECRET_VERSION || '1' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build the production image
+        run: docker build --pull --tag toliso-api:ci backend
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+
+      - name: Push the image to Artifact Registry
+        id: image
+        shell: bash
+        run: |
+          registry="${GCP_REGION}-docker.pkg.dev"
+          image="${registry}/${GCP_PROJECT_ID}/toliso/${CLOUD_RUN_SERVICE}"
+          tag="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gcloud auth configure-docker "$registry" --quiet
+          docker tag toliso-api:ci "${image}:${tag}"
+          docker push "${image}:${tag}"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "${image}:${tag}")"
+          [[ "$digest" == "${image}@sha256:"* ]]
+          echo "ref=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy and verify the Cloud Run revision
+        env:
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+        shell: bash
+        run: |
+          revision_suffix="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          revision="${CLOUD_RUN_SERVICE}-${revision_suffix}"
+          run_scope=(--project="$GCP_PROJECT_ID" --region="$GCP_REGION" --quiet)
+          existing_service="$(gcloud run services list "${run_scope[@]}" \
+            --filter="metadata.name=${CLOUD_RUN_SERVICE}" --format='value(metadata.name)')"
+          traffic_args=()
+          if [[ -n "$existing_service" ]]; then
+            traffic_args+=(--no-traffic)
+          fi
+          secrets="ConnectionStrings__Default=toliso-db:${DB_SECRET_VERSION}"
+          secrets+=",/var/run/supabase/ca.crt=toliso-db-ca:${CA_SECRET_VERSION}"
+          secrets+=",Jwt__Secret=toliso-jwt:${JWT_SECRET_VERSION}"
+          secrets+=",Reminders__Secret=toliso-reminders:${REMINDERS_SECRET_VERSION}"
+
+          gcloud run deploy "$CLOUD_RUN_SERVICE" "${run_scope[@]}" "${traffic_args[@]}" \
+            --image="$IMAGE_REF" \
+            --service-account="toliso-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
+            --revision-suffix="$revision_suffix" --tag=ci \
+            --ingress=all --no-invoker-iam-check \
+            --port=8080 --cpu=1 --memory=512Mi --cpu-throttling \
+            --min=0 --max=1 --max-instances=1 --concurrency=8 --timeout=60s \
+            --startup-probe='httpGet.path=/health,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=30' \
+            --update-env-vars=ASPNETCORE_ENVIRONMENT=Production \
+            --remove-secrets=ConnectionStrings__Migrations --update-secrets="$secrets"
+
+          trap 'gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${run_scope[@]}" --remove-tags=ci' EXIT
+          candidate_url="$(gcloud run services describe "$CLOUD_RUN_SERVICE" "${run_scope[@]}" \
+            --format=json | jq -er '.status.traffic[] | select(.tag == "ci") | .url')"
+          curl --fail --silent --show-error --retry 4 --retry-delay 2 --max-time 30 \
+            "${candidate_url}/health" | jq -e '.status == "ok"'
+          auth_status="$(curl --silent --show-error --max-time 20 --output /dev/null \
+            --write-out '%{http_code}' "${candidate_url}/v1/auth/me")"
+          [[ "$auth_status" == 401 ]]
+
+          gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${run_scope[@]}" \
+            --to-revisions="${revision}=100"
+          service_url="$(gcloud run services describe "$CLOUD_RUN_SERVICE" "${run_scope[@]}" \
+            --format='value(status.url)')"
+          printf 'Cloud Run: %s\n' "$service_url" >> "$GITHUB_STEP_SUMMARY"

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using Toliso.Backend.Api.Auth.Login;
 using Toliso.Backend.Api.Auth.Me;
@@ -44,8 +44,12 @@ var builder = WebApplication.CreateBuilder(args);
 // configuracao (ex.: apontar pro Postgres do Testcontainers).
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 {
-    var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("Default")
-        ?? throw new InvalidOperationException("ConnectionStrings:Default nao configurada.");
+    var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("Default");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException("ConnectionStrings:Default nao configurada.");
+    }
+
     options.UseNpgsql(connectionString);
 });
 
@@ -115,6 +119,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes[BearerSecuritySchemeId] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http,
@@ -122,15 +127,23 @@ builder.Services.AddOpenApi(options =>
             BearerFormat = "JWT",
             In = ParameterLocation.Header,
         };
-        document.SecurityRequirements.Add(new OpenApiSecurityRequirement
+        document.Security ??= [];
+        document.Security.Add(new OpenApiSecurityRequirement
         {
-            [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = BearerSecuritySchemeId } }] = [],
+            [new OpenApiSecuritySchemeReference(BearerSecuritySchemeId, document)] = [],
         });
         return Task.CompletedTask;
     });
 });
 
 var app = builder.Build();
+
+app.Logger.LogInformation("Aplicando migrations do Postgres.");
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 app.UseExceptionHandler(_ => { });
 
@@ -179,7 +192,7 @@ app.MapRunInvoiceRemindersEndpoint();
 
 app.MapGetSummaryEndpoint();
 
-app.Run();
+await app.RunAsync();
 
 /// <summary>Classe parcial so pra servir de ancora de assembly (validators, WebApplicationFactory nos testes).</summary>
 public partial class Program;
