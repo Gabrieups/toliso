@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Text;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -48,6 +49,19 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     if (string.IsNullOrWhiteSpace(connectionString))
     {
         throw new InvalidOperationException("ConnectionStrings:Default nao configurada.");
+    }
+
+    var connectionSettings = new DbConnectionStringBuilder { ConnectionString = connectionString };
+    if (connectionSettings.TryGetValue("Max Pool Size", out var maxPoolSize))
+    {
+        // Aceita strings configuradas com a grafia usada no guia de deploy anterior.
+        if (!connectionSettings.ContainsKey("Maximum Pool Size"))
+        {
+            connectionSettings["Maximum Pool Size"] = maxPoolSize;
+        }
+
+        connectionSettings.Remove("Max Pool Size");
+        connectionString = connectionSettings.ConnectionString;
     }
 
     options.UseNpgsql(connectionString);

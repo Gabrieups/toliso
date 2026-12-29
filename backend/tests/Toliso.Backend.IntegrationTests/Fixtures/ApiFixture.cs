@@ -23,7 +23,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Default"] = _container.GetConnectionString(),
+                ["ConnectionStrings:Default"] = $"{_container.GetConnectionString()};Max Pool Size=5",
                 ["Jwt:Secret"] = "integration-test-secret-pelo-menos-32-caracteres",
                 ["Jwt:Issuer"] = "toliso-backend-tests",
                 ["Jwt:Audience"] = "toliso-backend-tests",
